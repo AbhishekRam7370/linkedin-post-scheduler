@@ -1,8 +1,9 @@
 import logging
 import secrets
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -20,7 +21,16 @@ from app.security import encrypt_token
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
 settings = get_settings()
-app = FastAPI(title="LinkedIn Post Scheduler", version="1.0.0")
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    if settings.scheduler_enabled:
+        start_scheduler()
+    yield
+    stop_scheduler()
+
+
+app = FastAPI(title="LinkedIn Post Scheduler", version="1.0.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=settings.app_secret_key, https_only=settings.session_https_only, same_site="lax")
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -38,18 +48,6 @@ class PostCreate(BaseModel):
         if not cleaned:
             raise ValueError("Post content cannot be blank")
         return cleaned
-
-
-@app.on_event("startup")
-def startup():
-    Base.metadata.create_all(bind=engine)
-    if settings.scheduler_enabled:
-        start_scheduler()
-
-
-@app.on_event("shutdown")
-def shutdown():
-    stop_scheduler()
 
 
 def current_member(request: Request) -> str:
