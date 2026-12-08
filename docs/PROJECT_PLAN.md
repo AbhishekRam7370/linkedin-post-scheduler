@@ -8,11 +8,11 @@ This tracker distinguishes source implementation, automated CI evidence, local v
 - [x] Record the original assignment scope.
 - [x] Prepare architecture, database, security, and setup documentation.
 - [x] Add Python dependencies, environment template, and Git ignore rules.
-- [ ] Candidate pulls the implementation branch and verifies the setup on Windows.
-- [ ] Candidate generates private session/encryption keys and verifies they are not committed.
-- [ ] Candidate confirms local application startup and browser access.
+- [x] Candidate pulls the implementation branch and verifies the setup on Windows.
+- [x] Candidate generates private session/encryption keys and verifies they are not committed.
+- [x] Candidate confirms local application startup and browser access.
 
-**Status:** Remote project skeleton and setup files are committed. Local Windows setup/startup has not been verified.
+**Status:** Repository setup, Windows dependency installation, application startup and browser access verified on 2026-12-08.
 
 ## Milestone 1 — Persistence and post-management API
 
@@ -24,7 +24,7 @@ This tracker distinguishes source implementation, automated CI evidence, local v
 - [x] Add health and configuration-status endpoints.
 - [x] Add automated API tests.
 
-**Evidence:** GitHub Actions run [#5](https://github.com/AbhishekRam7370/linkedin-post-scheduler/actions/runs/48019806970) completed successfully with 15 tests passing. Local Windows verification remains pending.
+**Evidence:** [GitHub Actions run #39](https://github.com/AbhishekRam7370/linkedin-post-scheduler/actions/runs/48089665161) completed successfully. Windows local verification also passed 15 tests; authenticated end-to-end persistence remains pending.
 
 ## Milestone 2 — LinkedIn OAuth and credential security
 
@@ -67,21 +67,34 @@ This tracker distinguishes source implementation, automated CI evidence, local v
 - [ ] Verify retry exhaustion and permanent provider errors.
 - [ ] Define and demonstrate the manual reconciliation procedure for uncertain remote outcomes.
 
-**Status:** Main reliability controls are implemented; broader concurrency and failure-injection verification remains outstanding. Exactly-once publication is not claimed because a local database cannot guarantee the outcome of a remote request after a lost response.
+**Status:** Existing retry, conditional-claim, ambiguous-outcome and mocked concurrency tests pass. Permanent-error classification, retry-exhaustion verification, crash recovery and manual reconciliation remain outstanding. Exactly-once publication is not claimed.
 
 ## Milestone 5 — Verification, documentation, and handover
 
 - [x] Add a pytest suite and GitHub Actions workflow.
 - [x] Document Windows setup, environment variables, API routes, and limitations in README.
 - [x] Add an initial responsive browser interface.
-- [x] Confirm a successful GitHub Actions run with 9 passing tests.
+- [x] Confirm a successful GitHub Actions run with 15 passing tests (run #39).
 - [ ] Remove or resolve remaining deprecation warnings where practical.
-- [ ] Verify clean installation and startup on the candidate's Windows computer.
+- [x] Verify local installation and startup on the candidate's Windows computer.
 - [ ] Complete a real LinkedIn OAuth and publishing demonstration if access is granted.
 - [ ] Review the complete implementation and explain its trade-offs before submission.
 
-**Status:** CI is green for the current implementation commit. Local setup, real LinkedIn integration, and demo evidence are still pending.
+**Status:** CI and local Windows setup are verified. Real LinkedIn integration, final security review and demonstration evidence remain pending.
 
 ## Definition of done
 
 The project is ready for handover only after the candidate has pulled the branch, run it locally, reviewed the code, and can explain the OAuth, database, scheduler, retry, and duplicate-risk decisions. A green CI run is useful evidence but does not replace local or provider verification.
+
+## Local Windows verification update — 2026-12-08
+
+This addendum supersedes earlier statements that local Windows startup had not been verified.
+
+- M0: Windows setup, dependency installation, application startup and homepage access verified.
+- M1: Database initialization and unauthenticated access protection verified; real authenticated persistence remains pending.
+- M2: Real LinkedIn OAuth remains pending.
+- M3: Mocked worker tests pass; real publishing and future-post timing verification remain pending.
+- M4: Existing retry, uncertain-outcome and concurrency tests pass, but permanent-error handling and crash recovery remain incomplete.
+- M5: Local pytest result is 15 passed with one Starlette/HTTPX deprecation warning. GitHub Actions run #39 completed successfully.
+
+Detailed evidence and limitations are recorded in [LOCAL_VERIFICATION.md](LOCAL_VERIFICATION.md).

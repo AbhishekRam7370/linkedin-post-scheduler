@@ -6,7 +6,9 @@ A lightweight Python application for composing and scheduling LinkedIn member po
 
 The first application implementation is on the `feature/initial-implementation` branch. It includes a FastAPI web application, SQLite/SQLAlchemy persistence, a background scheduler, LinkedIn OAuth routes, encrypted token storage, a Posts API client, retry handling, a simple browser interface, and an initial automated test suite.
 
-**Verification status:** The current implementation has a successful GitHub Actions run with 15 tests passing. The application has not yet been executed on the candidate's Windows computer. Real LinkedIn OAuth/publishing still depends on a registered HTTPS callback, approved product access, granted scopes, configured API version, and real credentials.
+**Verification status (2026-12-08):** The application has been run locally on Windows 11 with Python 3.13.5. The homepage, health endpoint, Swagger UI and OpenAPI schema returned HTTP 200. The local pytest suite passed 15 tests with one Starlette/HTTPX deprecation warning. GitHub Actions run #39 also completed successfully. Real LinkedIn OAuth and publishing remain unverified.
+
+See [Local Verification Record](docs/LOCAL_VERIFICATION.md) for detailed evidence.
 
 ## Features
 
@@ -126,4 +128,4 @@ The GitHub Actions workflow runs this suite for pushes to `main` and `feature/**
 - The configured API version must be checked against LinkedIn's current supported versions.
 - Ambiguous publish outcomes require manual reconciliation; no provider-side idempotency guarantee is assumed.
 - The current worker is designed for a small single-instance assignment demo, not multi-host production deployment.
-- A local environment run and CI test result are still required before claiming the application is verified.
+- Local Windows startup and test execution were verified on 2026-12-08. Real LinkedIn OAuth and publishing remain outstanding.
