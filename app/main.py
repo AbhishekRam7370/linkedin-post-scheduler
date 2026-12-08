@@ -12,9 +12,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
-from app.database import Base, engine, get_db, SessionLocal, SessionLocal
+from app.database import Base, engine, get_db, SessionLocal
 from app.linkedin import authorization_url, exchange_code, fetch_member, LinkedInError
-from app.models import LinkedInCredential, ScheduledPost, utcnow
+from app.models import LinkedInCredential, ScheduledPost
 from app.scheduler import start_scheduler, stop_scheduler
 from app.security import encrypt_token, store_oauth_state, consume_oauth_state
 
