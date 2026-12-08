@@ -1,92 +1,87 @@
 # Project Plan and Milestone Checklist
 
-This plan is a work tracker for the assignment. A checklist item is not complete merely because it is documented; completion requires candidate implementation and verification.
+This tracker distinguishes source implementation, automated CI evidence, local verification, and external LinkedIn approval. A green test suite does not prove live provider access or a production deployment.
 
 ## Milestone 0 — Assignment baseline and repository setup
 
 - [x] Confirm repository and default branch.
-- [x] Record assignment scope and current implementation status.
-- [x] Draft architecture and database-design documents.
-- [x] Document the proposed project structure and module responsibilities.
-- [x] Document Windows setup, environment configuration, and repository security practices.
-- [ ] Candidate reviews this plan against the original HR assignment PDF and confirms the requirements match the supplied assignment.
-- [ ] Candidate creates the local Python environment and initial project structure.
-- [ ] Candidate adds dependency and configuration files.
-- [ ] Candidate verifies the application starts locally.
-- [ ] Candidate adds safe configuration examples and confirms secrets are excluded from Git.
+- [x] Record the original assignment scope.
+- [x] Prepare architecture, database, security, and setup documentation.
+- [x] Add Python dependencies, environment template, and Git ignore rules.
+- [ ] Candidate pulls the implementation branch and verifies the setup on Windows.
+- [ ] Candidate generates private session/encryption keys and verifies they are not committed.
+- [ ] Candidate confirms local application startup and browser access.
 
-**Acceptance evidence:** candidate-verified repository tree, dependency list, safe example configuration, successful local startup instructions, and candidate explanation of the chosen structure. The remote documentation is prepared; local setup and application startup remain unverified.
+**Status:** Remote project skeleton and setup files are committed. Local Windows setup/startup has not been verified.
 
 ## Milestone 1 — Persistence and post-management API
 
-**Documentation prepared:** [M1 API contract](M1_API_CONTRACT.md) and [database design](DATABASE_DESIGN.md). Implementation and candidate-run verification remain pending.
+- [x] Add SQLAlchemy models for scheduled posts, LinkedIn credentials, and publish attempts.
+- [x] Add SQLite database initialization.
+- [x] Add create/list/cancel post endpoints.
+- [x] Validate future scheduling times and reject blank content.
+- [x] Restrict post access to the member identity in the server-side session.
+- [x] Add health and configuration-status endpoints.
+- [x] Add automated API tests.
 
-- [ ] Implement the database schema and persistence layer.
-- [ ] Support creating a post with content and a future scheduled date/time.
-- [ ] Validate required content and reject invalid/past scheduling times.
-- [ ] Provide a way to list and inspect saved posts and their statuses.
-- [ ] Persist state changes across application restarts.
-- [ ] Handle database errors without losing or misreporting post state.
-
-**Acceptance evidence:** candidate-run tests or reproducible manual checks for valid input, invalid input, persistence, and state retrieval.
+**Evidence:** GitHub Actions run [#5](https://github.com/AbhishekRam7370/linkedin-post-scheduler/actions/runs/48019806970) completed successfully with 9 tests passing. Local Windows verification remains pending.
 
 ## Milestone 2 — LinkedIn OAuth and credential security
 
-**Documentation prepared:** [M2 OAuth guide](M2_LINKEDIN_OAUTH.md) and [security guide](SECURITY_AND_CONFIGURATION.md). Implementation and provider access verification remain pending.
+- [x] Add 3-legged OAuth authorization and callback routes.
+- [x] Generate and validate short-lived, single-use OAuth state.
+- [x] Exchange authorization codes server-side.
+- [x] Retrieve the member subject through LinkedIn OpenID Connect userinfo.
+- [x] Encrypt access tokens with Fernet before database persistence.
+- [x] Keep secrets in environment configuration and ignore local .env files.
+- [x] Require a registered HTTPS redirect URI in the application configuration.
+- [ ] Configure a real LinkedIn Developer App and HTTPS development callback.
+- [ ] Verify the app has the required OpenID and member-posting scopes.
+- [ ] Complete a real OAuth round trip and confirm protected credential persistence.
+- [ ] Demonstrate reconnect behaviour after token expiry/revocation.
 
-- [ ] Implement the approved LinkedIn OAuth flow.
-- [ ] Validate OAuth state and handle authorization errors.
-- [ ] Request only the permissions required for the member-posting use case.
-- [ ] Store credentials securely; do not store plaintext tokens.
-- [ ] Keep client secrets and encryption keys outside source control.
-- [ ] Handle expired, revoked, or unavailable credentials clearly.
-
-**Acceptance evidence:** candidate-run OAuth walkthrough, redacted logs/configuration, and explanation of token protection and permission choices.
+**Status:** OAuth implementation is present; provider approval, real credentials, and a real authorization round trip are not verified. Programmatic refresh-token eligibility is not assumed.
 
 ## Milestone 3 — Scheduling and background publishing
 
-**Documentation prepared:** [M3 scheduler and publishing guide](M3_SCHEDULER_AND_PUBLISHING.md). Implementation and live API verification remain pending.
+- [x] Add an APScheduler background worker.
+- [x] Query due posts and atomically claim each row before network I/O.
+- [x] Add a LinkedIn Posts API client with versioned request headers.
+- [x] Persist successful provider IDs and publication timestamps.
+- [x] Persist publish attempts and failure metadata.
+- [ ] Verify a scheduled post is not published early in a local worker run.
+- [ ] Verify worker restart/recovery behaviour.
+- [ ] Verify a real member post after LinkedIn grants the required access.
 
-- [ ] Implement an application-owned scheduler/worker.
-- [ ] Select due posts safely and claim work before publishing.
-- [ ] Transition post states through `scheduled`, `processing`, and terminal states.
-- [ ] Publish through the currently supported LinkedIn API.
-- [ ] Persist the LinkedIn response identifier when available.
-- [ ] Ensure the scheduler/worker can recover safely after a restart.
-
-**Acceptance evidence:** a controlled test with a due post, a future post, a worker restart, and a successful LinkedIn test publication where API access permits.
+**Status:** Core worker and API client are implemented. Real LinkedIn publishing and end-to-end timing remain unverified.
 
 ## Milestone 4 — Reliability and duplicate protection
 
-**Documentation prepared:** [M4 reliability and retry guide](M4_RELIABILITY_AND_RETRIES.md). Implementation and failure/concurrency verification remain pending.
+- [x] Classify explicit HTTP 429 and 5xx responses as retryable.
+- [x] Add bounded exponential retry delays.
+- [x] Persist attempt count and next retry time.
+- [x] Use a conditional database state update to prevent two workers from claiming the same scheduled row.
+- [x] Hold ambiguous network outcomes for reconciliation instead of blindly resending.
+- [x] Add automated tests for successful provider response handling and HTTP 429 retry classification.
+- [ ] Add a deterministic concurrent-worker claim test.
+- [ ] Verify retry exhaustion and permanent provider errors.
+- [ ] Define and demonstrate the manual reconciliation procedure for uncertain remote outcomes.
 
-- [ ] Define retryable versus non-retryable failures.
-- [ ] Implement bounded retries with increasing delays.
-- [ ] Record attempt count, next retry time, and a useful failure reason.
-- [ ] Prevent multiple workers from claiming the same scheduled record concurrently.
-- [ ] Handle uncertain publish outcomes (for example, a request timeout after LinkedIn may have accepted the post) without blindly creating a second publication.
-- [ ] Make state transitions and logs auditable.
-
-**Acceptance evidence:** candidate-run checks for transient failure, permanent failure, retry exhaustion, concurrent worker claims, and uncertain publication outcome.
+**Status:** Main reliability controls are implemented; broader concurrency and failure-injection verification remains outstanding. Exactly-once publication is not claimed because a local database cannot guarantee the outcome of a remote request after a lost response.
 
 ## Milestone 5 — Verification, documentation, and handover
 
-**Documentation prepared:** [M5 verification and handover guide](M5_VERIFICATION_AND_HANDOVER.md). Candidate-run test results, clean setup, and demo evidence remain pending.
+- [x] Add a pytest suite and GitHub Actions workflow.
+- [x] Document Windows setup, environment variables, API routes, and limitations in README.
+- [x] Add an initial responsive browser interface.
+- [x] Confirm a successful GitHub Actions run with 9 passing tests.
+- [ ] Remove or resolve remaining deprecation warnings where practical.
+- [ ] Verify clean installation and startup on the candidate's Windows computer.
+- [ ] Complete a real LinkedIn OAuth and publishing demonstration if access is granted.
+- [ ] Review the complete implementation and explain its trade-offs before submission.
 
-- [ ] Run and record the candidate-authored test suite.
-- [ ] Verify setup from a clean local environment.
-- [ ] Complete README installation and run instructions.
-- [ ] Document database schema and architecture.
-- [ ] Document OAuth setup and required LinkedIn developer configuration.
-- [ ] Document known limitations and operational/security considerations.
-- [ ] Prepare a short demo walkthrough or recording if permitted.
-
-**Acceptance evidence:** clean setup, test results, complete documentation, and a demo that does not expose secrets.
+**Status:** CI is green for the current implementation commit. Local setup, real LinkedIn integration, and demo evidence are still pending.
 
 ## Definition of done
 
-A milestone is complete only when its acceptance evidence exists, the candidate can explain the implementation, and the result has been reviewed against the original assignment. Planning documents and GitHub issues do not count as implementation evidence.
-
-## Suggested development order
-
-Build and verify the smallest end-to-end vertical slice first: save a scheduled post, have a worker claim it when due, attempt publication, and persist the result. Then harden OAuth, retries, concurrency, and failure recovery without claiming guarantees the LinkedIn API does not provide.
+The project is ready for handover only after the candidate has pulled the branch, run it locally, reviewed the code, and can explain the OAuth, database, scheduler, retry, and duplicate-risk decisions. A green CI run is useful evidence but does not replace local or provider verification.
