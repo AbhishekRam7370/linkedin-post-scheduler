@@ -85,7 +85,7 @@ Create a LinkedIn Developer application and configure the exact redirect URI sho
 - `LINKEDIN_VERSION` to a currently supported monthly API version
 - `LINKEDIN_SCOPES` to the scopes actually granted to the app
 
-The default scope string is `openid profile w_member_social`; LinkedIn must grant the corresponding products and permissions. Do not assume member-posting access is automatically available. Localhost callback acceptance depends on the LinkedIn app's configured redirect URI requirements; if rejected, use an HTTPS development callback/tunnel rather than weakening OAuth validation.
+The default scope string is `openid profile w_member_social`; LinkedIn must grant the corresponding products and permissions. Do not assume member-posting access is automatically available. LinkedIn's standard 3-legged OAuth documentation requires a registered HTTPS callback URL. For local development, expose the local app through an HTTPS development tunnel and register that exact HTTPS callback URL; plain http://127.0.0.1 is not the documented web-app callback pattern. Set SESSION_HTTPS_ONLY=true when using the HTTPS tunnel.
 
 ## API overview
 
