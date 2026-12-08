@@ -40,6 +40,8 @@ These are proposals, not implemented dependencies. The final choices should be c
 - [Architecture overview](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE_DESIGN.md)
 - [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md)
+- [Proposed project structure](docs/PROJECT_STRUCTURE.md)
+- [Security and configuration guide](docs/SECURITY_AND_CONFIGURATION.md)
 
 ## Local setup
 
