@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     session_https_only: bool = False
     linkedin_client_id: str = ""
     linkedin_client_secret: str = ""
-    linkedin_redirect_uri: str = "http://127.0.0.1:8000/oauth/callback"
+    linkedin_redirect_uri: str = ""
     linkedin_scopes: str = "openid profile w_member_social"
     linkedin_version: str = ""
     token_encryption_key: str = ""
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     @property
     def oauth_ready(self) -> bool:
-        return bool(self.linkedin_client_id and self.linkedin_client_secret)
+        return bool(self.linkedin_client_id and self.linkedin_client_secret and self.linkedin_redirect_uri.startswith("https://"))
 
     @property
     def publishing_ready(self) -> bool:
