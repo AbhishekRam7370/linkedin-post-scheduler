@@ -42,6 +42,7 @@ These are proposals, not implemented dependencies. The final choices should be c
 - [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md)
 - [Proposed project structure](docs/PROJECT_STRUCTURE.md)
 - [Security and configuration guide](docs/SECURITY_AND_CONFIGURATION.md)
+- [M1 post management API contract](docs/M1_API_CONTRACT.md)
 
 ## Local setup
 
