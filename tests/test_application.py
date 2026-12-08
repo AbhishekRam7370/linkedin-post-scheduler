@@ -65,3 +65,56 @@ def test_past_schedule_is_rejected(client, monkeypatch):
     past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
     response = client.post("/api/posts", json={"text": "Too late", "scheduled_at": past})
     assert response.status_code == 422
+
+def test_blank_post_content_is_rejected(client, monkeypatch):
+    monkeypatch.setattr("app.main.current_member", lambda request: "test-member-123")
+    scheduled_at = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+    response = client.post("/api/posts", json={"text": "   ", "scheduled_at": scheduled_at})
+    assert response.status_code == 422
+
+
+def test_linkedin_client_accepts_created_post(monkeypatch):
+    import asyncio
+    from app.linkedin import publish_post
+
+    class Response:
+        status_code = 201
+        headers = {"x-restli-id": "urn:li:share:123"}
+        is_error = False
+
+    class Client:
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            return False
+        async def post(self, *args, **kwargs):
+            return Response()
+
+    monkeypatch.setattr("app.linkedin.httpx.AsyncClient", lambda **kwargs: Client())
+    result = asyncio.run(publish_post("token", "member-123", "Hello LinkedIn"))
+    assert result.post_id == "urn:li:share:123"
+    assert result.status_code == 201
+
+
+def test_linkedin_rate_limit_is_retryable(monkeypatch):
+    import asyncio
+    from app.linkedin import LinkedInError, publish_post
+
+    class Response:
+        status_code = 429
+        headers = {}
+        is_error = True
+
+    class Client:
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            return False
+        async def post(self, *args, **kwargs):
+            return Response()
+
+    monkeypatch.setattr("app.linkedin.httpx.AsyncClient", lambda **kwargs: Client())
+    with pytest.raises(LinkedInError) as captured:
+        asyncio.run(publish_post("token", "member-123", "Hello LinkedIn"))
+    assert captured.value.retryable is True
+    assert captured.value.status_code == 429
