@@ -43,6 +43,10 @@ These are proposals, not implemented dependencies. The final choices should be c
 - [Proposed project structure](docs/PROJECT_STRUCTURE.md)
 - [Security and configuration guide](docs/SECURITY_AND_CONFIGURATION.md)
 - [M1 post management API contract](docs/M1_API_CONTRACT.md)
+- [M2 LinkedIn OAuth guide](docs/M2_LINKEDIN_OAUTH.md)
+- [M3 scheduler and publishing guide](docs/M3_SCHEDULER_AND_PUBLISHING.md)
+- [M4 reliability and retry guide](docs/M4_RELIABILITY_AND_RETRIES.md)
+- [M5 verification and handover guide](docs/M5_VERIFICATION_AND_HANDOVER.md)
 
 ## Local setup
 
@@ -61,7 +65,7 @@ All application source code and implementation tests must be written independent
 
 | Area | Status |
 |---|---|
-| Planning and documentation baseline | In progress |
+| Planning and milestone documentation | Prepared; candidate review pending |
 | Application implementation | Not started |
 | LinkedIn OAuth | Not started |
 | Scheduling and persistence | Not started |
