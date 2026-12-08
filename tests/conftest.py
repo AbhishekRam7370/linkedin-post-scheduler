@@ -6,3 +6,4 @@ os.environ.setdefault("TOKEN_ENCRYPTION_KEY", "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM
 os.environ.setdefault("SCHEDULER_ENABLED", "false")
 os.environ.setdefault("LINKEDIN_CLIENT_ID", "")
 os.environ.setdefault("LINKEDIN_CLIENT_SECRET", "")
+os.environ.setdefault("LINKEDIN_VERSION", "202609")
