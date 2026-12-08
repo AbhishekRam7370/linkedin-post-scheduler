@@ -10,7 +10,7 @@
   <main class="shell">
     <header class="top">
       <div><p class="eyebrow">PERSONAL PUBLISHING WORKFLOW</p><h1>LinkedIn Post Scheduler</h1><p class="muted">Write once. Publish at the right time.</p></div>
-      {% if member %}<form method="post" action="/oauth/logout"><button class="quiet" type="submit">Disconnect session</button></form>{% endif %}
+      {% if connected %}<form method="post" action="/oauth/logout"><button class="quiet" type="submit">Disconnect session</button></form>{% endif %}
     </header>
 
     <section class="panel status">
@@ -18,7 +18,7 @@
       <div><span class="dot {{ 'good' if publishing_ready else 'warn' }}"></span><strong>Publishing</strong><small>{{ 'Configured' if publishing_ready else 'Needs API version and encryption key' }}</small></div>
     </section>
 
-    {% if not member %}
+    {% if not connected %}
       <section class="panel intro">
         <h2>Connect your LinkedIn account</h2>
         <p class="muted">Authorize this application to publish posts on your behalf. Your access token is encrypted before it is stored.</p>
