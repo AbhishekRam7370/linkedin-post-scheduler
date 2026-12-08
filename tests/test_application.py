@@ -118,3 +118,111 @@ def test_linkedin_rate_limit_is_retryable(monkeypatch):
         asyncio.run(publish_post("token", "member-123", "Hello LinkedIn"))
     assert captured.value.retryable is True
     assert captured.value.status_code == 429
+
+
+def _seed_due_post():
+    from datetime import datetime, timedelta, timezone
+    from app.security import encrypt_token
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    with SessionLocal() as db:
+        db.add(LinkedInCredential(member_sub="worker-member", encrypted_access_token=encrypt_token("worker-token")))
+        post = ScheduledPost(member_sub="worker-member", text="Worker test post", scheduled_at=now - timedelta(minutes=1), status="scheduled")
+        db.add(post)
+        db.commit()
+        db.refresh(post)
+        return post.id
+
+
+def test_worker_publishes_due_post_and_records_attempt(monkeypatch, client):
+    import asyncio
+    from app.linkedin import PublishResult
+    from app.scheduler import process_due_posts
+
+    post_id = _seed_due_post()
+
+    async def fake_publish(token, member_sub, text):
+        assert token == "worker-token"
+        assert member_sub == "worker-member"
+        assert text == "Worker test post"
+        return PublishResult(post_id="urn:li:share:worker-1", status_code=201)
+
+    monkeypatch.setattr("app.scheduler.publish_post", fake_publish)
+    process_due_posts()
+
+    with SessionLocal() as db:
+        post = db.get(ScheduledPost, post_id)
+        attempts = list(db.query(PublishAttempt).filter_by(post_id=post_id))
+        assert post.status == "published"
+        assert post.provider_post_id == "urn:li:share:worker-1"
+        assert post.attempts == 1
+        assert len(attempts) == 1
+        assert attempts[0].outcome == "published"
+
+
+def test_worker_requeues_rate_limited_post_with_backoff(monkeypatch, client):
+    from app.linkedin import LinkedInError
+    from app.scheduler import process_due_posts
+
+    post_id = _seed_due_post()
+
+    async def fake_publish(token, member_sub, text):
+        raise LinkedInError("Rate limited", retryable=True, status_code=429)
+
+    monkeypatch.setattr("app.scheduler.publish_post", fake_publish)
+    process_due_posts()
+
+    with SessionLocal() as db:
+        post = db.get(ScheduledPost, post_id)
+        attempt = db.query(PublishAttempt).filter_by(post_id=post_id).one()
+        assert post.status == "scheduled"
+        assert post.attempts == 1
+        assert post.next_attempt_at is not None
+        assert attempt.outcome == "retryable_failure"
+        assert attempt.http_status == 429
+
+
+def test_worker_holds_ambiguous_outcome_without_retry(monkeypatch, client):
+    from app.linkedin import LinkedInError
+    from app.scheduler import process_due_posts
+
+    post_id = _seed_due_post()
+
+    async def fake_publish(token, member_sub, text):
+        raise LinkedInError("Publish outcome is uncertain; reconcile manually")
+
+    monkeypatch.setattr("app.scheduler.publish_post", fake_publish)
+    process_due_posts()
+
+    with SessionLocal() as db:
+        post = db.get(ScheduledPost, post_id)
+        assert post.status == "processing"
+        assert post.attempts == 1
+        assert post.next_attempt_at is None
+
+
+def test_concurrent_workers_do_not_publish_the_same_record(monkeypatch, client):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    from app.linkedin import PublishResult
+    from app.scheduler import process_due_posts
+
+    post_id = _seed_due_post()
+    calls = []
+    lock = threading.Lock()
+
+    async def fake_publish(token, member_sub, text):
+        with lock:
+            calls.append(post_id)
+        return PublishResult(post_id="urn:li:share:worker-concurrent", status_code=201)
+
+    monkeypatch.setattr("app.scheduler.publish_post", fake_publish)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(process_due_posts) for _ in range(2)]
+        for future in futures:
+            future.result(timeout=10)
+
+    assert calls == [post_id]
+    with SessionLocal() as db:
+        post = db.get(ScheduledPost, post_id)
+        assert post.status == "published"
+        assert post.attempts == 1
