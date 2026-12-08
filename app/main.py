@@ -16,7 +16,7 @@ from app.database import Base, engine, get_db, SessionLocal, SessionLocal
 from app.linkedin import authorization_url, exchange_code, fetch_member, LinkedInError
 from app.models import LinkedInCredential, ScheduledPost, utcnow
 from app.scheduler import start_scheduler, stop_scheduler
-from app.security import encrypt_token
+from app.security import encrypt_token, store_oauth_state, consume_oauth_state
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -82,8 +82,9 @@ def home(request: Request, db: Session = Depends(get_db)):
 def oauth_login(request: Request):
     try:
         state = secrets.token_urlsafe(32)
-        request.session["oauth_state"] = state
-        request.session["oauth_state_created"] = datetime.now(timezone.utc).timestamp()
+        browser_nonce = secrets.token_urlsafe(32)
+        request.session["oauth_browser_nonce"] = browser_nonce
+        store_oauth_state(state, browser_nonce)
         return RedirectResponse(authorization_url(state), status_code=302)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
@@ -91,14 +92,13 @@ def oauth_login(request: Request):
 
 @app.get("/oauth/callback")
 async def oauth_callback(request: Request, code: str | None = None, state: str | None = None, error: str | None = None):
-    expected = request.session.pop("oauth_state", None)
-    created = request.session.pop("oauth_state_created", 0)
+    browser_nonce = request.session.pop("oauth_browser_nonce", None)
+    if not state or not browser_nonce or not consume_oauth_state(state, browser_nonce):
+        raise HTTPException(status_code=400, detail="Invalid, expired, or already-used OAuth state")
     if error:
         raise HTTPException(status_code=400, detail="LinkedIn authorization was not completed")
-    if not code or not state or not expected or not secrets.compare_digest(state, expected):
-        raise HTTPException(status_code=400, detail="Invalid OAuth state or missing authorization code")
-    if datetime.now(timezone.utc).timestamp() - float(created) > 600:
-        raise HTTPException(status_code=400, detail="OAuth session expired; please try again")
+    if not code:
+        raise HTTPException(status_code=400, detail="Missing authorization code")
     try:
         token_data = await exchange_code(code)
         access_token = token_data["access_token"]
