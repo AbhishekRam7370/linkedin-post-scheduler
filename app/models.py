@@ -5,7 +5,7 @@ from app.database import Base
 
 
 def utcnow():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc).replace(tzinfo=None).replace(tzinfo=None)
 
 
 class LinkedInCredential(Base):
