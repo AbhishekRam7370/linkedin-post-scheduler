@@ -68,7 +68,7 @@ def home(request: Request, db: Session = Depends(get_db)):
     posts = []
     if member:
         posts = list(db.scalars(select(ScheduledPost).where(ScheduledPost.member_sub == member).order_by(ScheduledPost.scheduled_at.desc()).limit(50)))
-    return templates.TemplateResponse("index.html", {
+    return templates.TemplateResponse(request, "index.html", {
         "request": request,
         "member": request.session.get("member_name"),
         "connected": bool(member),
