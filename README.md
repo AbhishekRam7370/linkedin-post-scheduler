@@ -1,74 +1,129 @@
 # LinkedIn Post Scheduler
 
-A Python application assignment for scheduling LinkedIn member posts.
+A lightweight Python application for composing and scheduling LinkedIn member posts.
 
-> **Current status:** Planning and documentation baseline only. Application functionality has not yet been implemented or verified.
+## Current implementation status
 
-## Assignment scope
+The first application implementation is on the `feature/initial-implementation` branch. It includes a FastAPI web application, SQLite/SQLAlchemy persistence, a background scheduler, LinkedIn OAuth routes, encrypted token storage, a Posts API client, retry handling, a simple browser interface, and an initial automated test suite.
 
-The application is intended to let an authenticated LinkedIn member compose a post, choose a publication date and time, save the scheduled post, and publish it through a background worker when it becomes due.
+**Verification status:** Source files and CI workflow have been committed, but the application has not yet been executed in a local environment and the GitHub Actions test result has not yet been confirmed. Real LinkedIn publishing also depends on the developer application's approved product access, scopes, configured API version, and credentials.
 
-The implementation must satisfy the original assignment brief, including:
+## Features
 
-- LinkedIn OAuth authentication.
-- Post content and scheduled date/time input.
-- Persistent database storage.
-- Background publishing at the scheduled time.
-- Secure access-token storage.
-- Retry handling with increasing delays.
-- Duplicate-publication protection.
-- Error handling and useful logs.
-- Post lifecycle states: `scheduled`, `processing`, `published`, and `failed`.
+- LinkedIn 3-legged OAuth authorization-code flow with single-use, expiring state.
+- Server-side token exchange and encrypted access-token persistence.
+- Create, list and cancel scheduled posts.
+- UTC-normalized schedule timestamps.
+- Background worker with an atomic database claim before publication.
+- Bounded exponential retries for explicit HTTP 429 and 5xx responses.
+- Conservative handling of network timeouts and missing provider IDs: ambiguous requests are held for reconciliation rather than blindly resent.
+- Post states: `scheduled`, `processing`, `published`, and `failed`.
+- Attempt history and operational logging.
+- Responsive browser interface and JSON API.
+- Pytest suite and GitHub Actions workflow.
 
-## Proposed implementation direction
+## Technology
 
-A deliberately lightweight Python stack is proposed for evaluation:
+- Python 3.11+
+- FastAPI and Uvicorn
+- SQLite and SQLAlchemy 2
+- APScheduler 3
+- HTTPX
+- Fernet authenticated encryption
+- Jinja2
 
-- FastAPI for the HTTP application.
-- SQLite for a local, easy-to-run database.
-- SQLAlchemy for persistence.
-- APScheduler for an application-owned scheduling/worker process.
-- HTTPX for outbound LinkedIn API requests.
-- python-dotenv for local configuration.
-- cryptography for protecting stored credentials.
+## Quick start (Windows PowerShell)
 
-These are proposals, not implemented dependencies. The final choices should be confirmed against the assignment brief and explained by the candidate.
+1. Install Python 3.11 or newer and Git.
+2. Clone the repository and switch to the implementation branch:
 
-## Documentation
+   ```powershell
+   git clone https://github.com/AbhishekRam7370/linkedin-post-scheduler.git
+   cd linkedin-post-scheduler
+   git checkout feature/initial-implementation
+   ```
 
-- [Project plan](docs/PROJECT_PLAN.md)
-- [Architecture overview](docs/ARCHITECTURE.md)
-- [Database design](docs/DATABASE_DESIGN.md)
-- [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md)
-- [Proposed project structure](docs/PROJECT_STRUCTURE.md)
-- [Security and configuration guide](docs/SECURITY_AND_CONFIGURATION.md)
-- [M1 post management API contract](docs/M1_API_CONTRACT.md)
-- [M2 LinkedIn OAuth guide](docs/M2_LINKEDIN_OAUTH.md)
-- [M3 scheduler and publishing guide](docs/M3_SCHEDULER_AND_PUBLISHING.md)
-- [M4 reliability and retry guide](docs/M4_RELIABILITY_AND_RETRIES.md)
-- [M5 verification and handover guide](docs/M5_VERIFICATION_AND_HANDOVER.md)
+3. Create and activate a virtual environment:
 
-## Local setup
+   ```powershell
+   py -3 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-See [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md) for candidate-run environment preparation, repository setup, virtual-environment instructions, dependency installation guidance, and secret-handling rules. These steps have not been verified on the candidate's computer; no working installation or live demo is claimed at this stage.
+4. Create your local configuration:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Generate a session secret and a Fernet key in a Python terminal:
+
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+
+   Put the first value in `APP_SECRET_KEY` and the second in `TOKEN_ENCRYPTION_KEY` in `.env`. Keep this file private and never commit it.
+
+5. Run the application:
+
+   ```powershell
+   uvicorn app.main:app --reload
+   ```
+
+6. Open http://127.0.0.1:8000.
+
+## LinkedIn Developer configuration
+
+Create a LinkedIn Developer application and configure the exact redirect URI shown by `LINKEDIN_REDIRECT_URI`. Set:
+
+- `LINKEDIN_CLIENT_ID`
+- `LINKEDIN_CLIENT_SECRET`
+- `LINKEDIN_REDIRECT_URI`
+- `LINKEDIN_VERSION` to a currently supported monthly API version
+- `LINKEDIN_SCOPES` to the scopes actually granted to the app
+
+The default scope string is `openid profile w_member_social`; LinkedIn must grant the corresponding products and permissions. Do not assume member-posting access is automatically available. Localhost callback acceptance depends on the LinkedIn app's configured redirect URI requirements; if rejected, use an HTTPS development callback/tunnel rather than weakening OAuth validation.
+
+## API overview
+
+- `GET /health` — process health.
+- `GET /api/status` — local configuration readiness (does not verify provider access).
+- `POST /api/posts` — schedule a post; requires a connected LinkedIn session.
+- `GET /api/posts` — list the current member's posts.
+- `POST /api/posts/{id}/cancel` — cancel a post that is still scheduled.
+- `GET /oauth/login` and `GET /oauth/callback` — LinkedIn OAuth flow.
+
+Interactive API documentation is available at `/docs`.
+
+## Retry and duplicate-publication semantics
+
+The worker claims a scheduled database row using a conditional state update before sending the request. This prevents two workers from claiming the same row at the same time.
+
+The application retries explicit HTTP 429 and 5xx responses with bounded exponential delays. A timeout or network failure can occur after LinkedIn has accepted a request but before the application receives its response. Such an outcome is kept in `processing` with a reconciliation message instead of being blindly retried. This is intentionally conservative: local locking cannot guarantee exactly-once publication at a remote service.
+
+## Run tests
+
+```powershell
+pytest -q
+```
+
+The GitHub Actions workflow runs this suite for pushes to `main` and `feature/**`, and for pull requests.
 
 ## Security notes
 
-- Never commit OAuth client secrets, access tokens, encryption keys, database files containing real user data, or local environment files.
-- Keep a local environment file out of version control and provide a safe example configuration without real credentials.
-- Use the minimum LinkedIn permissions required by the approved API flow.
-- Treat a network timeout after a publish request as an uncertain outcome; blindly retrying can create a duplicate post.
+- Never commit `.env`, database files, real tokens, client secrets, or encryption keys.
+- Use HTTPS for shared/deployed callbacks and secure cookies in HTTPS deployments.
+- The app does not assume refresh-token eligibility; reauthorization may be required when a token expires.
+- Configure a currently supported LinkedIn API version before attempting to publish.
+- Review logs and database files before sharing a demo.
 
-## Development and verification status
+## Known limitations before a live demo
 
-All application source code and implementation tests must be written independently by the candidate in accordance with the HR assignment's rules. Features should only be marked complete after implementation and evidence-based verification.
-
-| Area | Status |
-|---|---|
-| Planning and milestone documentation | Prepared; candidate review pending |
-| Application implementation | Not started |
-| LinkedIn OAuth | Not started |
-| Scheduling and persistence | Not started |
-| Retry and duplicate protection | Not started |
-| Automated/manual verification | Not started |
-| Live demo | Not available |
+- LinkedIn Developer product access and `w_member_social` approval are external prerequisites.
+- The configured API version must be checked against LinkedIn's current supported versions.
+- Ambiguous publish outcomes require manual reconciliation; no provider-side idempotency guarantee is assumed.
+- The current worker is designed for a small single-instance assignment demo, not multi-host production deployment.
+- A local environment run and CI test result are still required before claiming the application is verified.
