@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -30,6 +30,14 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 class PostCreate(BaseModel):
     text: str = Field(min_length=1, max_length=3000)
     scheduled_at: datetime
+
+    @field_validator("text")
+    @classmethod
+    def text_must_contain_visible_content(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Post content cannot be blank")
+        return cleaned
 
 
 @app.on_event("startup")
