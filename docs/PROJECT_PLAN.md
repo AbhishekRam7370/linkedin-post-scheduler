@@ -24,7 +24,7 @@ This tracker distinguishes source implementation, automated CI evidence, local v
 - [x] Add health and configuration-status endpoints.
 - [x] Add automated API tests.
 
-**Evidence:** GitHub Actions run [#5](https://github.com/AbhishekRam7370/linkedin-post-scheduler/actions/runs/48019806970) completed successfully with 9 tests passing. Local Windows verification remains pending.
+**Evidence:** GitHub Actions run [#5](https://github.com/AbhishekRam7370/linkedin-post-scheduler/actions/runs/48019806970) completed successfully with 13 tests passing. Local Windows verification remains pending.
 
 ## Milestone 2 — LinkedIn OAuth and credential security
 
@@ -62,7 +62,7 @@ This tracker distinguishes source implementation, automated CI evidence, local v
 - [x] Persist attempt count and next retry time.
 - [x] Use a conditional database state update to prevent two workers from claiming the same scheduled row.
 - [x] Hold ambiguous network outcomes for reconciliation instead of blindly resending.
-- [x] Add automated tests for successful provider response handling and HTTP 429 retry classification.
+- [x] Add automated tests for successful provider response handling, HTTP 429 retry classification, worker publication, retry scheduling, uncertain outcomes, and concurrent claims.
 - [ ] Add a deterministic concurrent-worker claim test.
 - [ ] Verify retry exhaustion and permanent provider errors.
 - [ ] Define and demonstrate the manual reconciliation procedure for uncertain remote outcomes.
