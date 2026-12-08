@@ -19,6 +19,8 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 
 ## Milestone 1 — Persistence and post-management API
 
+**Documentation prepared:** [M1 API contract](M1_API_CONTRACT.md) and [database design](DATABASE_DESIGN.md). Implementation and candidate-run verification remain pending.
+
 - [ ] Implement the database schema and persistence layer.
 - [ ] Support creating a post with content and a future scheduled date/time.
 - [ ] Validate required content and reject invalid/past scheduling times.
@@ -29,6 +31,8 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 **Acceptance evidence:** candidate-run tests or reproducible manual checks for valid input, invalid input, persistence, and state retrieval.
 
 ## Milestone 2 — LinkedIn OAuth and credential security
+
+**Documentation prepared:** [M2 OAuth guide](M2_LINKEDIN_OAUTH.md) and [security guide](SECURITY_AND_CONFIGURATION.md). Implementation and provider access verification remain pending.
 
 - [ ] Implement the approved LinkedIn OAuth flow.
 - [ ] Validate OAuth state and handle authorization errors.
@@ -41,6 +45,8 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 
 ## Milestone 3 — Scheduling and background publishing
 
+**Documentation prepared:** [M3 scheduler and publishing guide](M3_SCHEDULER_AND_PUBLISHING.md). Implementation and live API verification remain pending.
+
 - [ ] Implement an application-owned scheduler/worker.
 - [ ] Select due posts safely and claim work before publishing.
 - [ ] Transition post states through `scheduled`, `processing`, and terminal states.
@@ -52,6 +58,8 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 
 ## Milestone 4 — Reliability and duplicate protection
 
+**Documentation prepared:** [M4 reliability and retry guide](M4_RELIABILITY_AND_RETRIES.md). Implementation and failure/concurrency verification remain pending.
+
 - [ ] Define retryable versus non-retryable failures.
 - [ ] Implement bounded retries with increasing delays.
 - [ ] Record attempt count, next retry time, and a useful failure reason.
@@ -62,6 +70,8 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 **Acceptance evidence:** candidate-run checks for transient failure, permanent failure, retry exhaustion, concurrent worker claims, and uncertain publication outcome.
 
 ## Milestone 5 — Verification, documentation, and handover
+
+**Documentation prepared:** [M5 verification and handover guide](M5_VERIFICATION_AND_HANDOVER.md). Candidate-run test results, clean setup, and demo evidence remain pending.
 
 - [ ] Run and record the candidate-authored test suite.
 - [ ] Verify setup from a clean local environment.
