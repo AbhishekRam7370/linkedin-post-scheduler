@@ -7,13 +7,15 @@ This plan is a work tracker for the assignment. A checklist item is not complete
 - [x] Confirm repository and default branch.
 - [x] Record assignment scope and current implementation status.
 - [x] Draft architecture and database-design documents.
-- [ ] Candidate reviews this plan against the original HR assignment PDF.
+- [x] Document the proposed project structure and module responsibilities.
+- [x] Document Windows setup, environment configuration, and repository security practices.
+- [ ] Candidate reviews this plan against the original HR assignment PDF and confirms the requirements match the supplied assignment.
 - [ ] Candidate creates the local Python environment and initial project structure.
 - [ ] Candidate adds dependency and configuration files.
 - [ ] Candidate verifies the application starts locally.
 - [ ] Candidate adds safe configuration examples and confirms secrets are excluded from Git.
 
-**Acceptance evidence:** repository tree, dependency list, safe example configuration, successful local startup instructions, and candidate explanation of the chosen structure.
+**Acceptance evidence:** candidate-verified repository tree, dependency list, safe example configuration, successful local startup instructions, and candidate explanation of the chosen structure. The remote documentation is prepared; local setup and application startup remain unverified.
 
 ## Milestone 1 — Persistence and post-management API
 
