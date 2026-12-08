@@ -1,7 +1,7 @@
 from cryptography.fernet import Fernet, InvalidToken
 from datetime import datetime, timedelta, timezone
 import hashlib
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 from app.database import SessionLocal
 from app.models import OAuthState
 from app.config import get_settings
@@ -48,13 +48,10 @@ def store_oauth_state(state: str, browser_nonce: str) -> None:
 def consume_oauth_state(state: str, browser_nonce: str) -> bool:
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     with SessionLocal() as db:
-        record = db.scalar(select(OAuthState).where(
+        result = db.execute(delete(OAuthState).where(
             OAuthState.state_hash == _sha256(state),
             OAuthState.session_hash == _sha256(browser_nonce),
             OAuthState.expires_at > now,
         ))
-        if record is None:
-            return False
-        db.delete(record)
         db.commit()
-        return True
+        return result.rowcount == 1
