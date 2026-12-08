@@ -235,3 +235,16 @@ def test_oauth_state_is_server_side_single_use():
     assert consume_oauth_state("test-oauth-state", "wrong-browser") is False
     assert consume_oauth_state("test-oauth-state", "test-browser-nonce") is True
     assert consume_oauth_state("test-oauth-state", "test-browser-nonce") is False
+
+
+def test_oauth_state_cannot_be_consumed_twice_concurrently():
+    from concurrent.futures import ThreadPoolExecutor
+    from app.security import consume_oauth_state, store_oauth_state
+
+    store_oauth_state("concurrent-oauth-state", "concurrent-browser")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(
+            lambda _: consume_oauth_state("concurrent-oauth-state", "concurrent-browser"),
+            range(2),
+        ))
+    assert sorted(results) == [False, True]
