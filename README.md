@@ -6,7 +6,7 @@ A lightweight Python application for composing and scheduling LinkedIn member po
 
 The first application implementation is on the `feature/initial-implementation` branch. It includes a FastAPI web application, SQLite/SQLAlchemy persistence, a background scheduler, LinkedIn OAuth routes, encrypted token storage, a Posts API client, retry handling, a simple browser interface, and an initial automated test suite.
 
-**Verification status:** Source files and CI workflow have been committed, but the application has not yet been executed in a local environment and the GitHub Actions test result has not yet been confirmed. Real LinkedIn publishing also depends on the developer application's approved product access, scopes, configured API version, and credentials.
+**Verification status:** The current implementation has a successful GitHub Actions run with 9 tests passing. The application has not yet been executed on the candidate's Windows computer. Real LinkedIn OAuth/publishing still depends on a registered HTTPS callback, approved product access, granted scopes, configured API version, and real credentials.
 
 ## Features
 
