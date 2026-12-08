@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
-from app.database import Base, engine, get_db
+from app.database import Base, engine, get_db, SessionLocal
 from app.linkedin import authorization_url, exchange_code, fetch_member, LinkedInError
 from app.models import LinkedInCredential, ScheduledPost, utcnow
 from app.scheduler import start_scheduler, stop_scheduler
@@ -97,7 +97,7 @@ async def oauth_callback(request: Request, code: str | None = None, state: str |
         access_token = token_data["access_token"]
         member = await fetch_member(access_token)
         expires_at = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(seconds=int(token_data.get("expires_in", 0)))
-        with next(get_db()) as db:
+        with SessionLocal() as db:
             credential = db.scalar(select(LinkedInCredential).where(LinkedInCredential.member_sub == member["sub"]))
             if credential is None:
                 credential = LinkedInCredential(member_sub=member["sub"], encrypted_access_token=encrypt_token(access_token))
