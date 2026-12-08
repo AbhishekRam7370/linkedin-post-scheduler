@@ -72,7 +72,8 @@ def home(request: Request, db: Session = Depends(get_db)):
         posts = list(db.scalars(select(ScheduledPost).where(ScheduledPost.member_sub == member).order_by(ScheduledPost.scheduled_at.desc()).limit(50)))
     return templates.TemplateResponse("index.html", {
         "request": request,
-        "member": member,
+        "member": request.session.get("member_name"),
+        "connected": bool(member),
         "posts": posts,
         "oauth_ready": settings.oauth_ready,
         "publishing_ready": settings.publishing_ready,
