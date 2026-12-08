@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Post Scheduler</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div><p class="eyebrow">PERSONAL PUBLISHING WORKFLOW</p><h1>LinkedIn Post Scheduler</h1><p class="muted">Write once. Publish at the right time.</p></div>
+      {% if member %}<form method="post" action="/oauth/logout"><button class="quiet" type="submit">Disconnect session</button></form>{% endif %}
+    </header>
+
+    <section class="panel status">
+      <div><span class="dot {{ 'good' if oauth_ready else 'warn' }}"></span><strong>OAuth</strong><small>{{ 'Configured' if oauth_ready else 'Needs LinkedIn app credentials' }}</small></div>
+      <div><span class="dot {{ 'good' if publishing_ready else 'warn' }}"></span><strong>Publishing</strong><small>{{ 'Configured' if publishing_ready else 'Needs API version and encryption key' }}</small></div>
+    </section>
+
+    {% if not member %}
+      <section class="panel intro">
+        <h2>Connect your LinkedIn account</h2>
+        <p class="muted">Authorize this application to publish posts on your behalf. Your access token is encrypted before it is stored.</p>
+        {% if oauth_ready %}<a class="button" href="/oauth/login">Continue with LinkedIn</a>{% else %}<p class="notice">Add your LinkedIn app credentials to the local environment file to enable OAuth.</p>{% endif %}
+      </section>
+    {% else %}
+      <section class="panel composer">
+        <div class="section-heading"><div><h2>Create a scheduled post</h2><p class="muted">Connected member: {{ member }}</p></div></div>
+        <form id="post-form">
+          <label for="content">Post content</label>
+          <textarea id="content" name="text" maxlength="3000" rows="6" placeholder="What would you like to share?" required></textarea>
+          <div class="form-row"><div><label for="scheduled">Publish date and time</label><input id="scheduled" type="datetime-local" required></div><button class="button" type="submit">Schedule post</button></div>
+          <p id="form-message" class="muted" role="status"></p>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><h2>Your scheduled posts</h2><p class="muted">Latest 50 posts</p></div><button class="quiet" id="refresh" type="button">Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Post</th><th>Scheduled</th><th>Status</th><th>Attempts</th><th></th></tr></thead><tbody>
+          {% for post in posts %}
+          <tr><td class="post-copy">{{ post.text }}</td><td>{{ post.scheduled_at }}</td><td><span class="state {{ post.status }}">{{ post.status }}</span>{% if post.last_error %}<small class="error">{{ post.last_error }}</small>{% endif %}</td><td>{{ post.attempts }}</td><td>{% if post.status == 'scheduled' %}<button class="text-button cancel" data-id="{{ post.id }}">Cancel</button>{% endif %}</td></tr>
+          {% else %}<tr><td colspan="5" class="empty">No posts scheduled yet.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+    {% endif %}
+    <footer>Local development build · Never commit your .env file or real credentials.</footer>
+  </main>
+<script>
+const form = document.querySelector('#post-form');
+if (form) {
+  const message = document.querySelector('#form-message');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const date = new Date(document.querySelector('#scheduled').value);
+    const response = await fetch('/api/posts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:document.querySelector('#content').value, scheduled_at:date.toISOString()})});
+    const data = await response.json();
+    if (!response.ok) { message.textContent = data.detail || 'Could not schedule this post.'; return; }
+    message.textContent = 'Post scheduled. Refreshing list…';
+    window.location.reload();
+  });
+  document.querySelector('#refresh').addEventListener('click', () => window.location.reload());
+  document.querySelectorAll('.cancel').forEach((button) => button.addEventListener('click', async () => {
+    if (!window.confirm('Cancel this scheduled post?')) return;
+    const response = await fetch('/api/posts/' + button.dataset.id + '/cancel', {method:'POST'});
+    if (response.ok) window.location.reload();
+    else message.textContent = 'Unable to cancel this post.';
+  }));
+}
+</script>
+</body>
+</html>
