@@ -226,3 +226,12 @@ def test_concurrent_workers_do_not_publish_the_same_record(monkeypatch, client):
         post = db.get(ScheduledPost, post_id)
         assert post.status == "published"
         assert post.attempts == 1
+
+
+def test_oauth_state_is_server_side_single_use():
+    from app.security import consume_oauth_state, store_oauth_state
+
+    store_oauth_state("test-oauth-state", "test-browser-nonce")
+    assert consume_oauth_state("test-oauth-state", "wrong-browser") is False
+    assert consume_oauth_state("test-oauth-state", "test-browser-nonce") is True
+    assert consume_oauth_state("test-oauth-state", "test-browser-nonce") is False
