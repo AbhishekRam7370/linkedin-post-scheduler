@@ -39,10 +39,11 @@ These are proposals, not implemented dependencies. The final choices should be c
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Architecture overview](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE_DESIGN.md)
+- [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md)
 
 ## Local setup
 
-Setup instructions will be added after the candidate has implemented and verified the application structure and dependencies. No working installation or live demo is claimed at this stage.
+See [Windows 11 development setup](docs/DEVELOPMENT_SETUP.md) for candidate-run environment preparation, repository setup, virtual-environment instructions, dependency installation guidance, and secret-handling rules. These steps have not been verified on the candidate's computer; no working installation or live demo is claimed at this stage.
 
 ## Security notes
 
