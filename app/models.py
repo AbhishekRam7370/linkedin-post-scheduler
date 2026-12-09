@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
@@ -30,6 +30,7 @@ class ScheduledPost(Base):
     scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="scheduled", index=True)
+    media_urn: Mapped[str | None] = mapped_column(String(300), nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     provider_post_id: Mapped[str | None] = mapped_column(String(300), nullable=True)
     last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -60,3 +61,23 @@ class OAuthState(Base):
     session_hash: Mapped[str] = mapped_column(String(64), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+
+class UploadedImage(Base):
+    __tablename__ = "uploaded_images"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    media_urn: Mapped[str] = mapped_column(
+        String(300),
+        unique=True,
+        index=True,
+    )
+    member_sub: Mapped[str] = mapped_column(
+        String(200),
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utcnow,
+    )

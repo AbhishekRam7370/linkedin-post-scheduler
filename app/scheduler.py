@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -46,7 +46,10 @@ def process_due_posts():
             post.attempts += 1
             db.add(attempt)
             db.commit()
-            member_sub, content, attempt_id = post.member_sub, post.text, attempt.id
+            member_sub = post.member_sub
+            content = post.text
+            media_urn = post.media_urn
+            attempt_id = attempt.id
             credential = db.scalar(select(LinkedInCredential).where(LinkedInCredential.member_sub == member_sub))
             encrypted_token = credential.encrypted_access_token if credential else None
 
@@ -54,7 +57,7 @@ def process_due_posts():
             if not encrypted_token:
                 raise LinkedInError("No LinkedIn credential is connected for this member")
             token = decrypt_token(encrypted_token)
-            result = asyncio.run(publish_post(token, member_sub, content))
+            result = asyncio.run(publish_post(token, member_sub, content, media_urn))
             with SessionLocal() as db:
                 post = db.get(ScheduledPost, post_id)
                 attempt = db.get(PublishAttempt, attempt_id)
@@ -74,23 +77,45 @@ def process_due_posts():
                 attempt = db.get(PublishAttempt, attempt_id)
                 if not post or not attempt:
                     continue
-                attempt.outcome = "retryable_failure" if exc.retryable else "failed_or_uncertain"
+                if exc.retryable:
+                    attempt.outcome = "retryable_failure"
+                elif exc.outcome_uncertain:
+                    attempt.outcome = "failed_or_uncertain"
+                else:
+                    attempt.outcome = "failed"
+
                 attempt.http_status = exc.status_code
                 attempt.error_message = str(exc)
                 attempt.finished_at = utcnow()
                 post.last_error = str(exc)
+
                 if exc.retryable and post.attempts < settings.max_publish_attempts:
                     delay = settings.retry_base_seconds * (2 ** (post.attempts - 1))
                     post.next_attempt_at = utcnow() + timedelta(seconds=delay)
                     post.status = "scheduled"
                     logger.warning("Post %s will retry in %s seconds", post_id, delay)
+
                 elif exc.retryable:
                     post.status = "failed"
                     logger.error("Post %s exhausted its retry budget", post_id)
-                else:
-                    # Keep processing as an explicit reconciliation hold for ambiguous outcomes.
+
+                elif exc.outcome_uncertain:
+                    # Do not retry automatically: the provider may have created the post.
                     post.status = "processing"
-                    logger.error("Post %s needs manual reconciliation: %s", post_id, exc)
+                    logger.error(
+                        "Post %s needs manual reconciliation: %s",
+                        post_id,
+                        exc,
+                    )
+
+                else:
+                    post.status = "failed"
+                    logger.error(
+                        "Post %s was rejected by LinkedIn: %s",
+                        post_id,
+                        exc,
+                    )
+
                 db.commit()
         except Exception:
             logger.exception("Unexpected scheduler failure for post %s", post_id)

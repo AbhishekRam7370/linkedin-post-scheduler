@@ -1,0 +1,60 @@
+﻿{% extends "base_public.html" %}
+{% block title %}Privacy Policy - PostPilot{% endblock %}
+
+{% block content %}
+<section style="background: var(--surface-dark); padding: 80px 24px; min-height: 60vh;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h1 style="font-size: 2.5rem; color: white; margin-bottom: 16px; font-family: var(--font-sans);">Privacy Policy</h1>
+        <p style="color: var(--slate-400); font-size: 14px; margin-bottom: 48px;">Last updated: December 2026</p>
+
+        <div style="color: var(--slate-300); line-height: 1.8; font-size: 16px;">
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">1. Information We Collect</h2>
+            <p>PostPilot collects only the information necessary to provide our LinkedIn post scheduling service:</p>
+            <ul style="margin: 16px 0; padding-left: 24px;">
+                <li><strong>LinkedIn Account Information:</strong> Your LinkedIn member ID and name, obtained through OAuth authentication.</li>
+                <li><strong>Access Tokens:</strong> Encrypted LinkedIn API access tokens, stored securely using Fernet encryption.</li>
+                <li><strong>Post Content:</strong> The text and optional images you choose to schedule for publication.</li>
+                <li><strong>Scheduling Data:</strong> Your preferred publication dates and times.</li>
+            </ul>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">2. How We Use Your Information</h2>
+            <p>We use your information solely to:</p>
+            <ul style="margin: 16px 0; padding-left: 24px;">
+                <li>Authenticate your LinkedIn account securely.</li>
+                <li>Schedule and publish posts on your behalf at your specified times.</li>
+                <li>Maintain the integrity and security of our service.</li>
+                <li>Provide customer support when needed.</li>
+            </ul>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">3. Data Security</h2>
+            <p>We implement industry-standard security measures to protect your data:</p>
+            <ul style="margin: 16px 0; padding-left: 24px;">
+                <li><strong>Encryption:</strong> All LinkedIn access tokens are encrypted at rest using Fernet symmetric encryption.</li>
+                <li><strong>Secure Transmission:</strong> All data is transmitted over HTTPS.</li>
+                <li><strong>OAuth Security:</strong> We use server-side OAuth state validation to prevent CSRF attacks.</li>
+                <li><strong>Minimal Storage:</strong> We store only what is necessary for the service to function.</li>
+            </ul>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">4. Data Sharing</h2>
+            <p><strong>We do not sell, trade, or share your personal information with third parties.</strong> Your data is used exclusively within PostPilot to provide the scheduling service. LinkedIn API interactions are governed by LinkedIn's own terms and privacy policies.</p>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">5. Your Rights</h2>
+            <p>You have the right to:</p>
+            <ul style="margin: 16px 0; padding-left: 24px;">
+                <li>Disconnect your LinkedIn account at any time through the Settings page.</li>
+                <li>Request deletion of your scheduled posts and associated data.</li>
+                <li>Export your post history and scheduling data.</li>
+            </ul>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">6. Cookies and Tracking</h2>
+            <p>PostPilot uses only essential session cookies to maintain your login state. We do not use tracking cookies, analytics cookies, or third-party tracking services.</p>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">7. Changes to This Policy</h2>
+            <p>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last updated" date.</p>
+
+            <h2 style="color: white; font-size: 1.5rem; margin: 32px 0 16px; font-family: var(--font-sans);">8. Contact Us</h2>
+            <p>If you have any questions about this Privacy Policy, please contact us through the application's support channels or visit our <a href="/contact" style="color: var(--brand-500); text-decoration: none;">Contact page</a>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

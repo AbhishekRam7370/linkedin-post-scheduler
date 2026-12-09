@@ -411,6 +411,9 @@
   
 // --- Image Upload Logic ---
 let uploadedMediaUrn = null;
+let imageUploadInProgress = false;
+let imageUploadFailed = false;
+let imageUploadRequest = null;
 const dropZone = document.getElementById('drop-zone');
 const fileInput = document.getElementById('file-input');
 const browseBtn = document.getElementById('browse-btn');
@@ -433,9 +436,23 @@ if (dropZone) {
 
   function handleFile(file) {
     if (!file) return;
+
+            if (imageUploadRequest) {
+                const previousRequest = imageUploadRequest;
+                imageUploadRequest = null;
+                previousRequest.abort();
+            }
+
+            uploadedMediaUrn = null;
+            imageUploadInProgress = false;
+            imageUploadFailed = true;
+
+            const submitButton = document.getElementById('submit-btn');
+            if (submitButton) submitButton.disabled = false;
     if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) { uploadStatus.textContent = 'Unsupported format'; return; }
     if (file.size > 5 * 1024 * 1024) { uploadStatus.textContent = 'Image exceeds 5MB'; return; }
     
+            imageUploadFailed = false;
     previewImg.src = URL.createObjectURL(file);
     imageName.textContent = file.name;
     imageSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
@@ -444,30 +461,98 @@ if (dropZone) {
     uploadToLinkedin(file);
   }
 
+
   function uploadToLinkedin(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/upload-image');
-    xhr.upload.addEventListener('progress', (e) => { if (e.lengthComputable) { progressBar.style.width = (e.loaded / e.total * 100) + '%'; progress.hidden = false; } });
-    xhr.onload = () => {
-      progress.hidden = true;
-      if (xhr.status === 200) {
-        const res = JSON.parse(xhr.responseText);
-        uploadedMediaUrn = res.media_urn;
-        uploadStatus.textContent = 'Image ready';
-      } else {
-        const res = JSON.parse(xhr.responseText);
-        uploadStatus.textContent = res.detail || 'Upload failed';
-        preview.hidden = true;
-        uploadedMediaUrn = null;
+      if (imageUploadRequest) {
+          const previousRequest = imageUploadRequest;
+          imageUploadRequest = null;
+          previousRequest.abort();
       }
-    };
-    xhr.onerror = () => { progress.hidden = true; uploadStatus.textContent = 'Network error'; preview.hidden = true; uploadedMediaUrn = null; };
-    xhr.send(formData);
+
+      uploadedMediaUrn = null;
+      imageUploadInProgress = true;
+      imageUploadFailed = false;
+
+      const submitButton = document.getElementById('submit-btn');
+      if (submitButton) submitButton.disabled = true;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const xhr = new XMLHttpRequest();
+      imageUploadRequest = xhr;
+      xhr.open('POST', '/api/upload-image');
+
+      xhr.upload.addEventListener('progress', (e) => {
+          if (e.lengthComputable) {
+              progressBar.style.width = (e.loaded / e.total * 100) + '%';
+              progress.hidden = false;
+          }
+      });
+
+      xhr.onload = () => {
+          if (imageUploadRequest !== xhr) return;
+
+          imageUploadRequest = null;
+          imageUploadInProgress = false;
+          progress.hidden = true;
+
+          if (submitButton) submitButton.disabled = false;
+
+          let res = {};
+          try {
+              res = JSON.parse(xhr.responseText || '{}');
+          } catch (_) {
+              res = {};
+          }
+
+          if (
+              xhr.status === 200 &&
+              typeof res.media_urn === 'string' &&
+              res.media_urn.startsWith('urn:li:image:')
+          ) {
+              uploadedMediaUrn = res.media_urn;
+              imageUploadFailed = false;
+              uploadStatus.textContent = 'Image ready';
+          } else {
+              uploadedMediaUrn = null;
+              imageUploadFailed = true;
+              uploadStatus.textContent = res.detail || 'Upload failed';
+              preview.hidden = true;
+          }
+      };
+
+      xhr.onerror = () => {
+          if (imageUploadRequest !== xhr) return;
+
+          imageUploadRequest = null;
+          imageUploadInProgress = false;
+          imageUploadFailed = true;
+          uploadedMediaUrn = null;
+          progress.hidden = true;
+
+          if (submitButton) submitButton.disabled = false;
+
+          uploadStatus.textContent = 'Network error';
+          preview.hidden = true;
+      };
+
+      xhr.send(formData);
   }
 
   removeBtn.addEventListener('click', () => {
+            if (imageUploadRequest) {
+                const pendingRequest = imageUploadRequest;
+                imageUploadRequest = null;
+                pendingRequest.abort();
+            }
+
+            imageUploadInProgress = false;
+            imageUploadFailed = false;
+
+            const submitButton = document.getElementById('submit-btn');
+            if (submitButton) submitButton.disabled = false;
+
     uploadedMediaUrn = null;
     preview.hidden = true;
     fileInput.value = '';
@@ -481,6 +566,16 @@ if (dropZone) {
 if (form) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+
+    if (imageUploadInProgress) {
+      showToast('Please wait for the image upload to finish.', 'error');
+      return;
+    }
+
+    if (imageUploadFailed) {
+      showToast('Image upload failed. Remove the image or select it again.', 'error');
+      return;
+    }
     const btn = document.getElementById('submit-btn');
     const text = document.getElementById('content').value;
     const scheduledVal = document.getElementById('scheduled').value;
@@ -496,7 +591,7 @@ if (form) {
       else { showToast('Post scheduled successfully!', 'success'); uploadedMediaUrn = null; preview.hidden = true; setTimeout(() => window.location.reload(), 1000); }
     } catch (err) { showToast('Network error. Please try again.', 'error'); }
     finally { btn.classList.remove('btn-loading'); btn.disabled = false; }
-  }, { once: true }); // Replace existing handler
+  });
 }
 
 // Enhanced Tab Filtering with Empty States

@@ -115,6 +115,9 @@
 {% block extra_scripts %}
 <script>
     let uploadedMediaUrn = null;
+let imageUploadInProgress = false;
+let imageUploadFailed = false;
+let imageUploadRequest = null;
     const form = document.getElementById('post-form');
     const contentInput = document.getElementById('content');
     const charCounter = document.getElementById('char-counter');
@@ -174,6 +177,19 @@
 
         function handleFile(file) {
             if (!file) return;
+
+            if (imageUploadRequest) {
+                const previousRequest = imageUploadRequest;
+                imageUploadRequest = null;
+                previousRequest.abort();
+            }
+
+            uploadedMediaUrn = null;
+            imageUploadInProgress = false;
+            imageUploadFailed = true;
+
+            const submitButton = document.getElementById('submit-btn');
+            if (submitButton) submitButton.disabled = false;
             if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) { 
                 uploadStatus.textContent = '⚠ Unsupported format. Use JPEG, PNG, or GIF.'; 
                 uploadStatus.style.color = 'var(--danger)';
@@ -185,6 +201,7 @@
                 return; 
             }
             
+            imageUploadFailed = false;
             previewImg.src = URL.createObjectURL(file);
             previewPostImage.src = URL.createObjectURL(file);
             previewImageContainer.style.display = 'block';
@@ -196,45 +213,103 @@
             uploadToLinkedin(file);
         }
 
+
         function uploadToLinkedin(file) {
+            if (imageUploadRequest) {
+                const previousRequest = imageUploadRequest;
+                imageUploadRequest = null;
+                previousRequest.abort();
+            }
+
+            uploadedMediaUrn = null;
+            imageUploadInProgress = true;
+            imageUploadFailed = false;
+
+            const submitButton = document.getElementById('submit-btn');
+            if (submitButton) submitButton.disabled = true;
+
             const formData = new FormData();
             formData.append('file', file);
+
             const xhr = new XMLHttpRequest();
+            imageUploadRequest = xhr;
             xhr.open('POST', '/api/upload-image');
-            xhr.upload.addEventListener('progress', (e) => { 
-                if (e.lengthComputable) { 
-                    progressBar.style.width = (e.loaded / e.total * 100) + '%'; 
-                    progress.hidden = false; 
-                } 
+
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    progressBar.style.width = (e.loaded / e.total * 100) + '%';
+                    progress.hidden = false;
+                }
             });
+
             xhr.onload = () => {
+                if (imageUploadRequest !== xhr) return;
+
+                imageUploadRequest = null;
+                imageUploadInProgress = false;
                 progress.hidden = true;
-                if (xhr.status === 200) {
-                    const res = JSON.parse(xhr.responseText);
+
+                if (submitButton) submitButton.disabled = false;
+
+                let res = {};
+                try {
+                    res = JSON.parse(xhr.responseText || '{}');
+                } catch (_) {
+                    res = {};
+                }
+
+                if (
+                    xhr.status === 200 &&
+                    typeof res.media_urn === 'string' &&
+                    res.media_urn.startsWith('urn:li:image:')
+                ) {
                     uploadedMediaUrn = res.media_urn;
-                    uploadStatus.textContent = '✓ Image attached successfully';
+                    imageUploadFailed = false;
+                    uploadStatus.textContent = '? Image attached successfully';
                     uploadStatus.style.color = 'var(--success)';
                 } else {
-                    const res = JSON.parse(xhr.responseText);
-                    uploadStatus.textContent = '✗ ' + (res.detail || 'Upload failed');
+                    uploadedMediaUrn = null;
+                    imageUploadFailed = true;
+                    uploadStatus.textContent = '? ' + (res.detail || 'Upload failed');
                     uploadStatus.style.color = 'var(--danger)';
                     preview.hidden = true;
                     previewImageContainer.style.display = 'none';
-                    uploadedMediaUrn = null;
                 }
             };
-            xhr.onerror = () => { 
-                progress.hidden = true; 
-                uploadStatus.textContent = '✗ Network error'; 
+
+            xhr.onerror = () => {
+                if (imageUploadRequest !== xhr) return;
+
+                imageUploadRequest = null;
+                imageUploadInProgress = false;
+                imageUploadFailed = true;
+                uploadedMediaUrn = null;
+                progress.hidden = true;
+
+                if (submitButton) submitButton.disabled = false;
+
+                uploadStatus.textContent = '? Network error';
                 uploadStatus.style.color = 'var(--danger)';
-                preview.hidden = true; 
+                preview.hidden = true;
                 previewImageContainer.style.display = 'none';
-                uploadedMediaUrn = null; 
             };
+
             xhr.send(formData);
         }
 
         removeBtn.addEventListener('click', () => {
+            if (imageUploadRequest) {
+                const pendingRequest = imageUploadRequest;
+                imageUploadRequest = null;
+                pendingRequest.abort();
+            }
+
+            imageUploadInProgress = false;
+            imageUploadFailed = false;
+
+            const submitButton = document.getElementById('submit-btn');
+            if (submitButton) submitButton.disabled = false;
+
             uploadedMediaUrn = null;
             preview.hidden = true;
             previewImageContainer.style.display = 'none';
@@ -248,6 +323,16 @@
     if (form) {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
+
+            if (imageUploadInProgress) {
+                showToast('Please wait for the image upload to finish.', 'error');
+                return;
+            }
+
+            if (imageUploadFailed) {
+                showToast('Image upload failed. Remove the image or select it again.', 'error');
+                return;
+            }
             const btn = document.getElementById('submit-btn');
             const text = document.getElementById('content').value;
             const scheduledVal = document.getElementById('scheduled').value;
