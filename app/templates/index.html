@@ -218,8 +218,7 @@
                     <textarea id="content" name="text" class="form-textarea" maxlength="3000" placeholder="What would you like to share with your network?" required></textarea>
                     <div class="char-counter" id="char-counter">0 / 3000</div>
                   </div>
-                  <div class="form-group">
-                              <div class='form-group' id='image-upload-group'>
+                  <div class="form-group" id="image-upload-group">
             <label class='form-label'>Attach an image (optional)</label>
             <div id='drop-zone' class='drop-zone' tabindex='0' role='button' aria-label='Drag and drop an image or browse files'>
               <svg width='32' height='32' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12'></path></svg>
@@ -235,8 +234,9 @@
               <button type='button' class='btn btn-ghost' id='remove-image-btn'>Remove</button>
             </div>
             <p id='upload-status' class='muted' role='status' aria-live='polite'></p>
-          </div>
-          <label class='form-label' for='scheduled'>Schedule Date & Time</label>
+                    </div>
+          <div class="form-group">
+            <label class="form-label" for="scheduled">Schedule Date & Time</label>
                     <input id="scheduled" type="datetime-local" class="form-input" required>
                   </div>
                   <button type="submit" class="btn btn-primary" id="submit-btn">
@@ -366,7 +366,8 @@
       document.getElementById('sidebar').classList.toggle('open');
     }
 
-    // --- Character Counter & Preview ---
+    const form = document.getElementById('post-form');
+// --- Character Counter & Preview ---
     const contentInput = document.getElementById('content');
     const charCounter = document.getElementById('char-counter');
     const postPreview = document.getElementById('post-preview');
@@ -384,46 +385,7 @@
       });
     }
 
-    // --- Tab Filtering ---
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        const filter = e.target.dataset.filter;
-        document.querySelectorAll('#posts-table-body tr[data-status]').forEach(row => {
-          row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
-        });
-      });
-    });
 
-    // --- Form Submission ---
-    const form = document.getElementById('post-form');
-    if (form) {
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const btn = document.getElementById('submit-btn');
-        const text = document.getElementById('content').value;
-        const scheduledVal = document.getElementById('scheduled').value;
-        
-        if (!text.trim() || !scheduledVal) { showToast('Please fill in all fields.', 'error'); return; }
-        
-        btn.classList.add('btn-loading');
-        btn.disabled = true;
-
-        try {
-          const date = new Date(scheduledVal);
-          const response = await fetch('/api/posts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: text, scheduled_at: date.toISOString() })
-          });
-          const data = await response.json();
-          if (!response.ok) { showToast(data.detail || 'Could not schedule this post.', 'error'); } 
-          else { showToast('Post scheduled successfully!', 'success'); setTimeout(() => window.location.reload(), 1000); }
-        } catch (err) { showToast('Network error. Please try again.', 'error'); }
-        finally { btn.classList.remove('btn-loading'); btn.disabled = false; }
-      });
-    }
 
     // --- Cancel Post ---
     document.querySelectorAll('.cancel-btn').forEach(button => {
@@ -512,12 +474,7 @@ if (dropZone) {
     uploadStatus.textContent = 'Image removed';
   });
 
-  // Modify existing form submit to include media_urn
-  const origSubmit = form.onsubmit;
-  form.addEventListener('submit', (e) => {
-    // The existing handler uses fetch; we need to inject media_urn into the body
-    // Since the existing handler is inline, we'll override the fetch call
-  });
+
 }
 
 // Override the existing form submit handler to include media_urn
@@ -545,7 +502,7 @@ if (form) {
 // Enhanced Tab Filtering with Empty States
 function filterPosts(status) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  const targetBtn = document.querySelector(.tab-btn[data-filter=""]);
+  const targetBtn = document.querySelector(`.tab-btn[data-filter="${status}"]`);
   if (targetBtn) targetBtn.classList.add('active');
   
   let visibleCount = 0;
@@ -565,7 +522,7 @@ function filterPosts(status) {
     if (!emptyRow) {
       emptyRow = document.createElement('tr');
       emptyRow.className = 'empty-state-row';
-      emptyRow.innerHTML = <td colspan="5"><div class="empty-state"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><h3>No  posts</h3><p></p></div></td>;
+      emptyRow.innerHTML = `<td colspan="5"><div class="empty-state"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><h3>No ${status} posts</h3><p>${status === 'scheduled' ? 'Create a new post to get started.' : 'No posts in this category yet.'} </p></div></td>`;
       tbody.appendChild(emptyRow);
     }
   } else if (emptyRow) {
@@ -580,6 +537,11 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 </script>
 </body>
 </html>
+
+
+
+
+
 
 
 
