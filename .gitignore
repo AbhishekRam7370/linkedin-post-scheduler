@@ -13,3 +13,7 @@ htmlcov/
 .vscode/
 .env.backup-20261209
 app/uploads/
+
+# Ignore all local environment variants
+.env.*
+!.env.example
