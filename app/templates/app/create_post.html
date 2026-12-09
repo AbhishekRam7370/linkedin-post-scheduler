@@ -1,0 +1,298 @@
+﻿{% extends "base_app.html" %}
+{% block title %}Create Post - PostPilot{% endblock %}
+{% block page_title %}Create a New Post{% endblock %}
+
+{% block app_content %}
+<div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start;">
+    <!-- Left Column: Composer -->
+    <div class="card" style="padding: 32px;">
+        <form id="post-form">
+            <div class="form-group">
+                <label class="form-label" for="content">Post Content</label>
+                <textarea id="content" name="text" class="form-textarea" maxlength="3000" placeholder="What would you like to share with your network?" style="min-height: 180px; font-size: 15px; line-height: 1.6;" required></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <span style="font-size: 12px; color: var(--slate-400);">Supports line breaks and formatting</span>
+                    <div class="char-counter" id="char-counter" style="font-family: var(--font-mono); font-size: 13px; color: var(--slate-500);">0 / 3000</div>
+                </div>
+            </div>
+
+            <div class="form-group" id="image-upload-group">
+                <label class="form-label">Attach an image (optional)</label>
+                <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop an image or browse files">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--slate-400); margin-bottom: 8px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <p class="drop-zone-text" style="margin: 8px 0; font-size: 14px; color: var(--slate-600);">Drag & drop an image, or</p>
+                    <button type="button" class="btn btn-secondary" id="browse-btn" style="padding: 8px 16px; font-size: 13px;">Browse Files</button>
+                    <p class="drop-zone-hint" style="font-size: 12px; color: var(--slate-400); margin-top: 8px;">JPEG, PNG or GIF · Max 5MB</p>
+                </div>
+                <input type="file" id="file-input" accept="image/jpeg,image/png,image/gif" hidden>
+                <div id="upload-progress" class="upload-progress" hidden><div class="upload-progress-bar"></div></div>
+                <div id="image-preview" class="image-preview" hidden>
+                    <img id="preview-img" alt="Selected post image" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;">
+                    <div class="image-meta" style="flex: 1;">
+                        <span id="image-name" style="font-size: 13px; color: var(--slate-700); font-weight: 500;"></span>
+                        <span id="image-size" style="font-size: 12px; color: var(--slate-500);"></span>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="remove-image-btn" style="color: var(--danger); font-size: 13px;">Remove</button>
+                </div>
+                <p id="upload-status" class="muted" role="status" aria-live="polite" style="font-size: 13px; color: var(--slate-500); margin-top: 8px;"></p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="scheduled">Schedule Date & Time</label>
+                <input id="scheduled" type="datetime-local" class="form-input" required style="font-size: 14px;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn" style="width: 100%; padding: 14px; font-size: 15px; margin-top: 8px;">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                Schedule Post
+            </button>
+        </form>
+    </div>
+
+    <!-- Right Column: Live Preview -->
+    <div style="position: sticky; top: 96px;">
+        <div style="font-size: 13px; font-weight: 600; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Live Preview</div>
+        <div class="card" style="padding: 0; overflow: hidden; border: 1px solid var(--slate-200);">
+            <!-- LinkedIn Post Header -->
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--slate-100); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-500) 0%, var(--brand-600) 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">
+                    {{ member[0] | upper if member else 'U' }}
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 14px; color: var(--slate-900);">{{ member }}</div>
+                    <div style="font-size: 12px; color: var(--slate-500); margin-top: 2px;">Just now · 🌐</div>
+                </div>
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="color: var(--slate-400);"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            </div>
+            
+            <!-- Post Content -->
+            <div style="padding: 20px;">
+                <div id="post-preview" style="font-size: 14px; line-height: 1.6; color: var(--slate-700); white-space: pre-wrap; min-height: 60px;">
+                    <span style="color: var(--slate-400); font-style: italic;">Start typing to see your post preview...</span>
+                </div>
+                
+                <!-- Attached Image Preview -->
+                <div id="preview-image-container" style="margin-top: 16px; border-radius: 8px; overflow: hidden; display: none;">
+                    <img id="preview-post-image" src="" alt="Post attachment" style="width: 100%; max-height: 300px; object-fit: cover;">
+                </div>
+            </div>
+
+            <!-- Post Actions (LinkedIn-style) -->
+            <div style="padding: 12px 20px; border-top: 1px solid var(--slate-100); display: flex; justify-content: space-around;">
+                <button type="button" disabled style="background: none; border: none; color: var(--slate-500); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: not-allowed; opacity: 0.6;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path></svg>
+                    Like
+                </button>
+                <button type="button" disabled style="background: none; border: none; color: var(--slate-500); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: not-allowed; opacity: 0.6;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    Comment
+                </button>
+                <button type="button" disabled style="background: none; border: none; color: var(--slate-500); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: not-allowed; opacity: 0.6;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    Share
+                </button>
+            </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card" style="margin-top: 20px; padding: 20px; background: var(--brand-50); border: 1px solid var(--brand-100);">
+            <div style="display: flex; align-items: start; gap: 12px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--brand-600); flex-shrink: 0; margin-top: 2px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--brand-900); margin-bottom: 4px;">Posting Tips</div>
+                    <div style="font-size: 12px; color: var(--slate-600); line-height: 1.5;">
+                        • Keep posts under 1,300 characters for best engagement<br>
+                        • Use line breaks to improve readability<br>
+                        • Add an image to increase visibility by 2x
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let uploadedMediaUrn = null;
+    const form = document.getElementById('post-form');
+    const contentInput = document.getElementById('content');
+    const charCounter = document.getElementById('char-counter');
+    const postPreview = document.getElementById('post-preview');
+    const previewImageContainer = document.getElementById('preview-image-container');
+    const previewPostImage = document.getElementById('preview-post-image');
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const browseBtn = document.getElementById('browse-btn');
+    const preview = document.getElementById('image-preview');
+    const previewImg = document.getElementById('preview-img');
+    const imageName = document.getElementById('image-name');
+    const imageSize = document.getElementById('image-size');
+    const removeBtn = document.getElementById('remove-image-btn');
+    const progress = document.getElementById('upload-progress');
+    const progressBar = document.querySelector('.upload-progress-bar');
+    const uploadStatus = document.getElementById('upload-status');
+
+    if (contentInput) {
+        contentInput.addEventListener('input', (e) => {
+            const len = e.target.value.length;
+            charCounter.textContent = `${len} / 3000`;
+            
+            if (len > 2800) {
+                charCounter.style.color = 'var(--warning)';
+                charCounter.style.fontWeight = '600';
+            } else if (len >= 3000) {
+                charCounter.style.color = 'var(--danger)';
+                charCounter.style.fontWeight = '600';
+            } else {
+                charCounter.style.color = 'var(--slate-500)';
+                charCounter.style.fontWeight = '400';
+            }
+            
+            if (e.target.value.trim()) {
+                postPreview.textContent = e.target.value;
+                postPreview.style.color = 'var(--slate-700)';
+                postPreview.style.fontStyle = 'normal';
+            } else {
+                postPreview.innerHTML = '<span style="color: var(--slate-400); font-style: italic;">Start typing to see your post preview...</span>';
+            }
+        });
+    }
+
+    if (dropZone) {
+        browseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--brand-500)'; dropZone.style.background = 'var(--brand-50)'; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = 'var(--slate-300)'; dropZone.style.background = 'var(--slate-50)'; });
+        dropZone.addEventListener('drop', (e) => { 
+            e.preventDefault(); 
+            dropZone.style.borderColor = 'var(--slate-300)'; 
+            dropZone.style.background = 'var(--slate-50)';
+            handleFile(e.dataTransfer.files[0]); 
+        });
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        function handleFile(file) {
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) { 
+                uploadStatus.textContent = '⚠ Unsupported format. Use JPEG, PNG, or GIF.'; 
+                uploadStatus.style.color = 'var(--danger)';
+                return; 
+            }
+            if (file.size > 5 * 1024 * 1024) { 
+                uploadStatus.textContent = '⚠ Image exceeds 5MB limit.'; 
+                uploadStatus.style.color = 'var(--danger)';
+                return; 
+            }
+            
+            previewImg.src = URL.createObjectURL(file);
+            previewPostImage.src = URL.createObjectURL(file);
+            previewImageContainer.style.display = 'block';
+            imageName.textContent = file.name;
+            imageSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            preview.hidden = false;
+            uploadStatus.textContent = 'Uploading to LinkedIn...';
+            uploadStatus.style.color = 'var(--slate-500)';
+            uploadToLinkedin(file);
+        }
+
+        function uploadToLinkedin(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/upload-image');
+            xhr.upload.addEventListener('progress', (e) => { 
+                if (e.lengthComputable) { 
+                    progressBar.style.width = (e.loaded / e.total * 100) + '%'; 
+                    progress.hidden = false; 
+                } 
+            });
+            xhr.onload = () => {
+                progress.hidden = true;
+                if (xhr.status === 200) {
+                    const res = JSON.parse(xhr.responseText);
+                    uploadedMediaUrn = res.media_urn;
+                    uploadStatus.textContent = '✓ Image attached successfully';
+                    uploadStatus.style.color = 'var(--success)';
+                } else {
+                    const res = JSON.parse(xhr.responseText);
+                    uploadStatus.textContent = '✗ ' + (res.detail || 'Upload failed');
+                    uploadStatus.style.color = 'var(--danger)';
+                    preview.hidden = true;
+                    previewImageContainer.style.display = 'none';
+                    uploadedMediaUrn = null;
+                }
+            };
+            xhr.onerror = () => { 
+                progress.hidden = true; 
+                uploadStatus.textContent = '✗ Network error'; 
+                uploadStatus.style.color = 'var(--danger)';
+                preview.hidden = true; 
+                previewImageContainer.style.display = 'none';
+                uploadedMediaUrn = null; 
+            };
+            xhr.send(formData);
+        }
+
+        removeBtn.addEventListener('click', () => {
+            uploadedMediaUrn = null;
+            preview.hidden = true;
+            previewImageContainer.style.display = 'none';
+            previewPostImage.src = '';
+            fileInput.value = '';
+            uploadStatus.textContent = 'Image removed';
+            uploadStatus.style.color = 'var(--slate-500)';
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const text = document.getElementById('content').value;
+            const scheduledVal = document.getElementById('scheduled').value;
+            
+            if (!text.trim()) { 
+                showToast('Please enter post content.', 'error'); 
+                contentInput.focus();
+                return; 
+            }
+            if (!scheduledVal) { 
+                showToast('Please select a schedule date and time.', 'error'); 
+                return; 
+            }
+            
+            btn.classList.add('btn-loading'); 
+            btn.disabled = true;
+            
+            try {
+                const date = new Date(scheduledVal);
+                const body = { text: text, scheduled_at: date.toISOString() };
+                if (uploadedMediaUrn) body.media_urn = uploadedMediaUrn;
+                
+                const response = await fetch('/api/posts', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(body) 
+                });
+                const data = await response.json();
+                
+                if (!response.ok) { 
+                    showToast(data.detail || 'Could not schedule this post.', 'error'); 
+                } else { 
+                    showToast('✓ Post scheduled successfully!', 'success'); 
+                    uploadedMediaUrn = null; 
+                    preview.hidden = true;
+                    previewImageContainer.style.display = 'none';
+                    setTimeout(() => window.location.href = '/posts?filter=scheduled', 1000); 
+                }
+            } catch (err) { 
+                showToast('Network error. Please try again.', 'error'); 
+            } finally { 
+                btn.classList.remove('btn-loading'); 
+                btn.disabled = false; 
+            }
+        });
+    }
+</script>
+{% endblock %}

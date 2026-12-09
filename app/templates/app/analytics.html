@@ -1,0 +1,72 @@
+﻿{% extends "base_app.html" %}
+{% block title %}Analytics - PostPilot{% endblock %}
+{% block page_title %}Performance Analytics{% endblock %}
+
+{% block app_content %}
+{% set total = posts | length %}
+{% set published = posts | selectattr('status', 'equalto', 'published') | list | length %}
+{% set scheduled = posts | selectattr('status', 'equalto', 'scheduled') | list | length %}
+{% set failed = posts | selectattr('status', 'equalto', 'failed') | list | length %}
+{% set success_rate = (published / total * 100) | round(1) if total > 0 else 0 %}
+
+<section class="page-section">
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-card green">
+            <div class="stat-icon green">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            </div>
+            <div class="stat-value">{{ success_rate }}%</div>
+            <div class="stat-label">Success Rate</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon blue">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </div>
+            <div class="stat-value">{{ total }}</div>
+            <div class="stat-label">Total Posts Tracked</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon orange">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="stat-value">{{ scheduled }}</div>
+            <div class="stat-label">Pending Publication</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+        <div class="card-header"><h3 class="card-title">Status Distribution</h3></div>
+        {% if total > 0 %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                        <span>Published</span><span style="font-weight: 600;">{{ published }} ({{ (published / total * 100) | round(0) | int }}%)</span>
+                    </div>
+                    <div style="height: 8px; background: var(--border); border-radius: 9999px; overflow: hidden;">
+                        <div style="width: {{ (published / total * 100) }}%; height: 100%; background: var(--success);"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                        <span>Scheduled</span><span style="font-weight: 600;">{{ scheduled }} ({{ (scheduled / total * 100) | round(0) | int }}%)</span>
+                    </div>
+                    <div style="height: 8px; background: var(--border); border-radius: 9999px; overflow: hidden;">
+                        <div style="width: {{ (scheduled / total * 100) }}%; height: 100%; background: var(--warning);"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                        <span>Failed</span><span style="font-weight: 600;">{{ failed }} ({{ (failed / total * 100) | round(0) | int }}%)</span>
+                    </div>
+                    <div style="height: 8px; background: var(--border); border-radius: 9999px; overflow: hidden;">
+                        <div style="width: {{ (failed / total * 100) }}%; height: 100%; background: var(--danger);"></div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state"><p>No data available yet. Schedule your first post to see analytics.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,101 @@
+﻿{% extends "base_app.html" %}
+{% block title %}Dashboard - PostPilot{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block app_content %}
+{% set scheduled_count = posts | selectattr('status', 'equalto', 'scheduled') | list | length %}
+{% set published_count = posts | selectattr('status', 'equalto', 'published') | list | length %}
+{% set failed_count = posts | selectattr('status', 'equalto', 'failed') | list | length %}
+{% set total_count = posts | length %}
+
+<section class="page-section">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Welcome back, {{ member }}!</h2>
+            <p class="section-subtitle">Here's an overview of your LinkedIn activity.</p>
+        </div>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon blue">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="stat-value">{{ scheduled_count }}</div>
+            <div class="stat-label">Scheduled Posts</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon green">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="stat-value">{{ published_count }}</div>
+            <div class="stat-label">Published Posts</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon red">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="stat-value">{{ failed_count }}</div>
+            <div class="stat-label">Failed Posts</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon orange">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+            <div class="stat-value">{{ total_count }}</div>
+            <div class="stat-label">Total Posts</div>
+        </div>
+    </div>
+</section>
+
+<div class="quick-actions" style="display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;">
+    <a href="/create-post" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Create Post
+    </a>
+    <a href="/posts?filter=scheduled" class="btn btn-secondary">View Scheduled</a>
+    <a href="/posts?filter=published" class="btn btn-secondary">View Published</a>
+    <a href="/posts?filter=failed" class="btn btn-secondary">View Failed</a>
+</div>
+
+<div class="widget-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">Upcoming Posts</h3></div>
+        {% set upcoming = posts | selectattr('status', 'equalto', 'scheduled') | sort(attribute='scheduled_at') | list %}
+        {% if upcoming %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in upcoming[:3] %}
+                <div style="padding: 12px; background: var(--bg-main); border-radius: var(--radius-sm); border-left: 3px solid var(--warning);">
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">{{ post.scheduled_at.strftime('%b %d, %H:%M') }}</div>
+                    <div style="font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.text }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state"><p>No upcoming posts. <a href="/create-post" style="color: var(--primary);">Create one now</a>.</p></div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">Recent Activity</h3></div>
+        {% set activity = posts | selectattr('status', 'ne', 'scheduled') | sort(attribute='updated_at', reverse=true) | list %}
+        {% if activity %}
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in activity[:5] %}
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: {{ 'var(--success)' if post.status == 'published' else 'var(--danger)' }}; margin-top: 6px; flex-shrink: 0;"></div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.text }}</div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">{{ post.status | capitalize }} · {{ post.updated_at.strftime('%b %d, %H:%M') }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state"><p>No recent activity.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+

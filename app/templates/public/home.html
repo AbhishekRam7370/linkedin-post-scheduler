@@ -1,0 +1,184 @@
+﻿{% extends "base_public.html" %}
+{% block title %}PostPilot - Automate Your LinkedIn Presence{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-premium">
+    <div class="hero-container">
+        <div class="hero-content reveal-on-scroll">
+            <h1>Your LinkedIn Presence.<br><span>Planned, Scheduled, Simplified.</span></h1>
+            <p>Create, organize, and schedule your LinkedIn content from one intelligent workspace. Stay consistent, save time, and focus on building your professional presence.</p>
+            <div class="hero-ctas">
+                <a href="/register" class="pub-btn-primary pub-btn-large">Get Started Free</a>
+                <a href="#features" class="pub-btn-secondary pub-btn-large">Explore Features</a>
+            </div>
+        </div>
+        <div class="hero-visual reveal-on-scroll">
+            <div class="dashboard-mockup">
+                <div class="mockup-sidebar"></div>
+                <div class="mockup-main">
+                    <div class="mockup-header"></div>
+                    <div class="mockup-stats">
+                        <div class="mockup-stat"></div>
+                        <div class="mockup-stat"></div>
+                        <div class="mockup-stat"></div>
+                    </div>
+                    <div class="mockup-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ENGINEERING & TECH STACK -->
+<section id="technology" class="tech-section">
+    <div class="tech-container">
+        <div class="tech-content reveal-on-scroll">
+            <h2>Engineered for Reliability</h2>
+            <p>PostPilot isn't just a UI. It's a robust, backend-driven application built with modern engineering principles, secure authentication, and automated background processing.</p>
+            <div class="tech-badges">
+                <span class="tech-badge">Python 3.13</span>
+                <span class="tech-badge">FastAPI</span>
+                <span class="tech-badge">SQLAlchemy</span>
+                <span class="tech-badge">APScheduler</span>
+                <span class="tech-badge">OAuth 2.0</span>
+                <span class="tech-badge">Fernet Encryption</span>
+                <span class="tech-badge">Pytest</span>
+            </div>
+        </div>
+        <div class="tech-highlights reveal-on-scroll">
+            <div class="highlight-card">
+                <h4>RESTful Architecture</h4>
+                <p>Modular API routers separating public, auth, app, and API concerns for clean maintainability.</p>
+            </div>
+            <div class="highlight-card">
+                <h4>15 Automated Tests</h4>
+                <p>Comprehensive pytest suite covering auth flows, scheduling logic, and concurrent worker safety.</p>
+            </div>
+            <div class="highlight-card">
+                <h4>Background Processing</h4>
+                <p>APScheduler reliably polls and publishes posts without blocking the main application thread.</p>
+            </div>
+            <div class="highlight-card">
+                <h4>Media Proxy</h4>
+                <p>Secure backend proxy handling LinkedIn image uploads, bypassing browser CORS restrictions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BENTO GRID FEATURES -->
+<section id="features" class="features-section">
+    <div class="section-header reveal-on-scroll">
+        <h2>Everything you need to grow</h2>
+        <p>A comprehensive suite of tools designed specifically for professional LinkedIn content management.</p>
+    </div>
+    <div class="bento-grid">
+        <div class="bento-card large reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
+            <div>
+                <h3>Smart Post Scheduling</h3>
+                <p>Plan your content weeks in advance. Our intelligent scheduler ensures your posts go live at the exact optimal times you specify, handled entirely in the background.</p>
+            </div>
+        </div>
+        <div class="bento-card reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg></div>
+            <div>
+                <h3>Secure OAuth 2.0</h3>
+                <p>Enterprise-grade LinkedIn integration with server-side state validation to prevent CSRF attacks.</p>
+            </div>
+        </div>
+        <div class="bento-card reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+            <div>
+                <h3>Encrypted Storage</h3>
+                <p>Your LinkedIn access tokens are encrypted at rest using Fernet symmetric encryption.</p>
+            </div>
+        </div>
+        <div class="bento-card reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg></div>
+            <div>
+                <h3>Auto Retries</h3>
+                <p>Exponential backoff logic automatically handles transient LinkedIn API rate limits and 5xx errors.</p>
+            </div>
+        </div>
+        <div class="bento-card reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></div>
+            <div>
+                <h3>Live Preview</h3>
+                <p>See exactly how your post will look on LinkedIn before you schedule it, including attached media.</p>
+            </div>
+        </div>
+        <div class="bento-card reveal-on-scroll">
+            <div class="bento-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg></div>
+            <div>
+                <h3>Centralized Management</h3>
+                <p>Track scheduled, published, and failed posts from a single, intuitive dashboard interface.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="workflow-section">
+    <div class="workflow-container">
+        <div class="section-header reveal-on-scroll" style="color: #0B0F19;">
+            <h2 style="color: #0B0F19;">How It Works</h2>
+            <p style="color: #64748B;">From connection to publication in four simple steps.</p>
+        </div>
+        <div class="workflow-grid">
+            <div class="workflow-step reveal-on-scroll">
+                <div class="step-number">1</div>
+                <h3>Connect LinkedIn</h3>
+                <p>Securely authorize PostPilot using official LinkedIn OAuth 2.0. No passwords stored.</p>
+            </div>
+            <div class="workflow-step reveal-on-scroll">
+                <div class="step-number">2</div>
+                <h3>Compose Content</h3>
+                <p>Write your post, attach images, and preview exactly how it will appear on your feed.</p>
+            </div>
+            <div class="workflow-step reveal-on-scroll">
+                <div class="step-number">3</div>
+                <h3>Schedule Time</h3>
+                <p>Choose the perfect date and time. Your post is securely saved and queued.</p>
+            </div>
+            <div class="workflow-step reveal-on-scroll">
+                <div class="step-number">4</div>
+                <h3>Auto-Publish</h3>
+                <p>Our background worker handles the publishing automatically, with retry logic built-in.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECURITY & RELIABILITY -->
+<section id="security" class="security-section">
+    <div class="section-header reveal-on-scroll">
+        <h2>Security & Reliability First</h2>
+        <p>Built with enterprise-grade practices to protect your identity and ensure your content publishes.</p>
+    </div>
+    <div class="security-grid">
+        <div class="security-card reveal-on-scroll">
+            <h3>🔐 Server-Side State Validation</h3>
+            <p>Every OAuth flow uses cryptographically secure, single-use state tokens stored server-side to completely prevent CSRF attacks.</p>
+        </div>
+        <div class="security-card reveal-on-scroll">
+            <h3>🛡️ AES-128 Token Encryption</h3>
+            <p>LinkedIn access tokens are never stored in plain text. We use Fernet symmetric encryption to secure credentials at rest in the database.</p>
+        </div>
+        <div class="security-card reveal-on-scroll">
+            <h3>⚡ Idempotent Scheduler</h3>
+            <p>Our background worker uses database-level row claiming to ensure concurrent executions never publish the same post twice.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="background: var(--slate-900); padding: 100px 24px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+    <div class="reveal-on-scroll" style="max-width: 700px; margin: 0 auto;">
+        <h2 style="font-family: var(--font-sans); font-size: 2.5rem; color: white; margin-bottom: 24px; letter-spacing: -0.02em;">Ready to Make Your LinkedIn Presence More Consistent?</h2>
+        <p style="color: var(--slate-400); font-size: 1.25rem; margin-bottom: 40px;">Spend less time managing your publishing schedule and more time creating meaningful professional content.</p>
+        <a href="/register" class="pub-btn-primary pub-btn-large">Start Scheduling Now</a>
+    </div>
+</section>
+{% endblock %}

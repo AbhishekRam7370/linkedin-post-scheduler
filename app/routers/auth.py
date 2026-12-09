@@ -3,12 +3,30 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
+from app.config import get_settings
 from app.database import SessionLocal
 from app.linkedin import LinkedInError, authorization_url, exchange_code, fetch_member
 from app.models import LinkedInCredential
 from app.security import consume_oauth_state, encrypt_token, store_oauth_state
 
 router = APIRouter()
+settings = get_settings()
+
+@router.get("/login")
+def login_page(request: Request):
+    if request.session.get("member_sub"):
+        return RedirectResponse(url="/dashboard", status_code=303)
+    return router.templates.TemplateResponse(request, "auth/login.html", {
+        "oauth_ready": settings.oauth_ready
+    })
+
+@router.get("/register")
+def register_page(request: Request):
+    if request.session.get("member_sub"):
+        return RedirectResponse(url="/dashboard", status_code=303)
+    return router.templates.TemplateResponse(request, "auth/register.html", {
+        "oauth_ready": settings.oauth_ready
+    })
 
 @router.get("/oauth/login")
 def oauth_login(request: Request):
@@ -55,5 +73,3 @@ async def oauth_callback(request: Request, code: str | None = None, state: str |
 def oauth_logout(request: Request):
     request.session.clear()
     return RedirectResponse("/login", status_code=303)
-
-# TODO: Add GET /login and GET /register here in Milestone 3

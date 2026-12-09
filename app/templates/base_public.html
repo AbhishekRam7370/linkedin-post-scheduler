@@ -3,23 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}LinkedIn Post Scheduler{% endblock %}</title>
+    <title>{% block title %}PostPilot - LinkedIn Post Scheduler{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
     {% block extra_head %}{% endblock %}
 </head>
-<body>
-    <nav class="public-nav">
-        <!-- TODO: Implement public navigation (Home, About, Contact, Login) -->
+<body class="public-site">
+    <nav class="premium-nav">
+        <div class="nav-container">
+            <a href="/home" class="nav-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="color: var(--indigo-500);"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                PostPilot
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#technology">Technology</a>
+                <a href="#security">Security</a>
+            </div>
+            <div class="nav-actions">
+                <a href="/login" class="pub-btn-ghost">Login</a>
+                <a href="/register" class="pub-btn-primary">Get Started</a>
+            </div>
+        </div>
     </nav>
-    
-    <main class="public-main">
+
+    <main>
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="public-footer">
-        <!-- TODO: Implement professional footer -->
+    <footer class="premium-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="/home" class="nav-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="color: var(--indigo-500);"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    PostPilot
+                </a>
+                <p>The intelligent workspace for planning, scheduling, and automating your LinkedIn professional presence.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="/login">Login</a>
+            </div>
+            <div class="footer-col">
+                <h4>Engineering</h4>
+                <a href="#technology">Technology Stack</a>
+                <a href="#security">Security & Reliability</a>
+                <a href="https://github.com/AbhishekRam7370/linkedin-post-scheduler" target="_blank" rel="noopener">GitHub Repository</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PostPilot. Built with precision for professional growth.</p>
+        </div>
     </footer>
+
+    <script>
+        // Lightweight Scroll Reveal
+        document.addEventListener("DOMContentLoaded", function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

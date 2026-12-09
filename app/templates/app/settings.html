@@ -1,0 +1,45 @@
+﻿{% extends "base_app.html" %}
+{% block title %}Settings - PostPilot{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block app_content %}
+<section class="page-section">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Account & Connection</h3>
+        </div>
+        <div style="display: flex; align-items: center; gap: 24px; padding: 16px 0;">
+            <div class="user-avatar" style="width: 64px; height: 64px; font-size: 24px;">{{ member[0] | upper if member else 'U' }}</div>
+            <div style="flex: 1;">
+                <h4 style="margin: 0 0 4px 0; font-size: 18px;">{{ member }}</h4>
+                <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">Connected via LinkedIn OAuth</p>
+                <span class="badge badge-published" style="margin-top: 8px;">Active Session</span>
+            </div>
+            <form method="post" action="/oauth/logout" style="margin: 0;">
+                <button type="submit" class="btn btn-danger">Log out & disconnect session</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+            <h3 class="card-title">Application Status</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div style="padding: 16px; background: var(--bg-main); border-radius: var(--radius-sm);">
+                <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">OAuth Configuration</div>
+                <div style="font-size: 16px; font-weight: 600; margin-top: 4px; color: {{ 'var(--success)' if oauth_ready else 'var(--danger)' }};">
+                    {{ 'Configured & Ready' if oauth_ready else 'Missing Credentials' }}
+                </div>
+            </div>
+            <div style="padding: 16px; background: var(--bg-main); border-radius: var(--radius-sm);">
+                <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Publishing Engine</div>
+                <div style="font-size: 16px; font-weight: 600; margin-top: 4px; color: {{ 'var(--success)' if publishing_ready else 'var(--danger)' }};">
+                    {{ 'Active' if publishing_ready else 'Inactive' }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

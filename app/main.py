@@ -30,10 +30,16 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 # We need to pass the templates instance to the app router so it can render pages
-app_router.templates = templates
+app_router.router.templates = templates
+auth.router.templates = templates
+public.router.templates = templates
+public.router.templates = templates
 
 # Include Routers
 app.include_router(public.router)
 app.include_router(auth.router)
 app.include_router(app_router.router)
 app.include_router(api.router, prefix="/api")
+
+
+
