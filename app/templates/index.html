@@ -1,71 +1,586 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LinkedIn Post Scheduler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <main class="shell">
-    <header class="top">
-      <div><p class="eyebrow">PERSONAL PUBLISHING WORKFLOW</p><h1>LinkedIn Post Scheduler</h1><p class="muted">Write once. Publish at the right time.</p></div>
-      {% if connected %}<form method="post" action="/oauth/logout"><button class="quiet" type="submit">Disconnect session</button></form>{% endif %}
-    </header>
-
-    <section class="panel status">
-      <div><span class="dot {{ 'good' if oauth_ready else 'warn' }}"></span><strong>OAuth</strong><small>{{ 'Configured' if oauth_ready else 'Needs LinkedIn app credentials' }}</small></div>
-      <div><span class="dot {{ 'good' if publishing_ready else 'warn' }}"></span><strong>Publishing</strong><small>{{ 'Configured' if publishing_ready else 'Needs API version and encryption key' }}</small></div>
-    </section>
-
-    {% if not connected %}
-      <section class="panel intro">
-        <h2>Connect your LinkedIn account</h2>
-        <p class="muted">Authorize this application to publish posts on your behalf. Your access token is encrypted before it is stored.</p>
-        {% if oauth_ready %}<a class="button" href="/oauth/login">Continue with LinkedIn</a>{% else %}<p class="notice">Add your LinkedIn app credentials to the local environment file to enable OAuth.</p>{% endif %}
-      </section>
-    {% else %}
-      <section class="panel composer">
-        <div class="section-heading"><div><h2>Create a scheduled post</h2><p class="muted">Connected member: {{ member }}</p></div></div>
-        <form id="post-form">
-          <label for="content">Post content</label>
-          <textarea id="content" name="text" maxlength="3000" rows="6" placeholder="What would you like to share?" required></textarea>
-          <div class="form-row"><div><label for="scheduled">Publish date and time</label><input id="scheduled" type="datetime-local" required></div><button class="button" type="submit">Schedule post</button></div>
-          <p id="form-message" class="muted" role="status"></p>
+  {% if not connected %}
+  <!-- LOGIN PAGE -->
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="login-brand-content">
+        <h1>Automate Your LinkedIn Presence</h1>
+        <p>Create, schedule, and manage your professional content from one powerful dashboard. Never miss a posting opportunity again.</p>
+        <ul class="login-features">
+          <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Smart Scheduling</li>
+          <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg> Secure OAuth Integration</li>
+          <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Automatic Retries & Tracking</li>
+        </ul>
+      </div>
+    </div>
+    <div class="login-form-container">
+      <div class="login-form">
+        <h2>Welcome back</h2>
+        <p>Sign in to schedule your LinkedIn posts and grow your professional presence.</p>
+        {% if oauth_ready %}
+        <a href="/oauth/login" class="linkedin-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Continue with LinkedIn
+        </a>
+        {% else %}
+        <div class="empty-state">
+          <p>LinkedIn OAuth is not configured. Please add your credentials to the environment file.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- DASHBOARD APP -->
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="sidebar-logo">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+          PostPilot
+        </a>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" onclick="scrollToSection('dashboard')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+          Dashboard
+        </a>
+        <a href="#create-post" class="nav-item" onclick="scrollToSection('create-post')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Create Post
+        </a>
+        <a href="#posts" class="nav-item" onclick="scrollToSection('posts')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+          All Posts
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <form method="post" action="/oauth/logout" style="margin:0;">
+          <button type="submit" class="nav-item" style="width:100%; border:none; background:none; cursor:pointer;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            Logout
+          </button>
         </form>
-      </section>
-      <section class="panel">
-        <div class="section-heading"><div><h2>Your scheduled posts</h2><p class="muted">Latest 50 posts</p></div><button class="quiet" id="refresh" type="button">Refresh</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Post</th><th>Scheduled</th><th>Status</th><th>Attempts</th><th></th></tr></thead><tbody>
-          {% for post in posts %}
-          <tr><td class="post-copy">{{ post.text }}</td><td>{{ post.scheduled_at }}</td><td><span class="state {{ post.status }}">{{ post.status }}</span>{% if post.last_error %}<small class="error">{{ post.last_error }}</small>{% endif %}</td><td>{{ post.attempts }}</td><td>{% if post.status == 'scheduled' %}<button class="text-button cancel" data-id="{{ post.id }}">Cancel</button>{% endif %}</td></tr>
-          {% else %}<tr><td colspan="5" class="empty">No posts scheduled yet.</td></tr>{% endfor %}
-        </tbody></table></div>
-      </section>
-    {% endif %}
-    <footer>Local development build · Never commit your .env file or real credentials.</footer>
-  </main>
-<script>
-const form = document.querySelector('#post-form');
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-actions">
+          <div class="user-profile">
+            <div class="user-avatar">{{ member[0] | upper if member else 'U' }}</div>
+            <span class="user-name">{{ member }}</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <!-- Dashboard Stats -->
+        {% set scheduled_count = posts | selectattr('status', 'equalto', 'scheduled') | list | length %}
+        {% set published_count = posts | selectattr('status', 'equalto', 'published') | list | length %}
+        {% set failed_count = posts | selectattr('status', 'equalto', 'failed') | list | length %}
+        {% set total_count = posts | length %}
+        
+        <section id="dashboard" class="page-section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Welcome back, {{ member }}!</h2>
+              <p class="section-subtitle">Here's an overview of your LinkedIn activity.</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </div>
+              <div class="stat-value">{{ scheduled_count }}</div>
+              <div class="stat-label">Scheduled Posts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </div>
+              <div class="stat-value">{{ published_count }}</div>
+              <div class="stat-label">Published Posts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </div>
+              <div class="stat-value">{{ failed_count }}</div>
+              <div class="stat-label">Failed Posts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+              </div>
+              <div class="stat-value">{{ total_count }}</div>
+              <div class="stat-label">Total Posts</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Create Post Section -->
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions" style="display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;">
+          <a href="#create-post" class="btn btn-primary" onclick="scrollToSection('create-post')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Create Post
+          </a>
+          <button class="btn btn-secondary" onclick="filterPosts('scheduled')">View Scheduled</button>
+          <button class="btn btn-secondary" onclick="filterPosts('published')">View Published</button>
+          <button class="btn btn-secondary" onclick="filterPosts('failed')">View Failed</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <!-- Upcoming Posts Widget -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Upcoming Posts</h3>
+            </div>
+            {% set upcoming = posts | selectattr('status', 'equalto', 'scheduled') | sort(attribute='scheduled_at') | list %}
+            {% if upcoming %}
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in upcoming[:3] %}
+                <div style="padding: 12px; background: var(--bg-main); border-radius: var(--radius-sm); border-left: 3px solid var(--warning);">
+                  <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">{{ post.scheduled_at.strftime('%b %d, %H:%M') }}</div>
+                  <div style="font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.text }}</div>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <p>No upcoming posts. <a href="#create-post" onclick="scrollToSection('create-post')" style="color: var(--primary);">Create one now</a>.</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Recent Activity Widget -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Activity</h3>
+            </div>
+            {% set activity = posts | selectattr('status', 'ne', 'scheduled') | sort(attribute='updated_at', reverse=true) | list %}
+            {% if activity %}
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for post in activity[:5] %}
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                  <div style="width: 8px; height: 8px; border-radius: 50%; background: {{ 'var(--success)' if post.status == 'published' else 'var(--danger)' }}; margin-top: 6px; flex-shrink: 0;"></div>
+                  <div style="flex: 1;">
+                    <div style="font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.text }}</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                      {{ post.status | capitalize }} · {{ post.updated_at.strftime('%b %d, %H:%M') }}
+                      {% if post.last_error %}<span style="color: var(--danger);"> · {{ post.last_error[:50] }}...</span>{% endif %}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <p>No recent activity.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <section id="create-post" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Create a new post</h3>
+                <p class="section-subtitle">Compose your content and schedule it for later.</p>
+              </div>
+            </div>
+            <form id="post-form">
+              <div class="form-row">
+                <div>
+                  <div class="form-group">
+                    <label class="form-label" for="content">Post Content</label>
+                    <textarea id="content" name="text" class="form-textarea" maxlength="3000" placeholder="What would you like to share with your network?" required></textarea>
+                    <div class="char-counter" id="char-counter">0 / 3000</div>
+                  </div>
+                  <div class="form-group">
+                              <div class='form-group' id='image-upload-group'>
+            <label class='form-label'>Attach an image (optional)</label>
+            <div id='drop-zone' class='drop-zone' tabindex='0' role='button' aria-label='Drag and drop an image or browse files'>
+              <svg width='32' height='32' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12'></path></svg>
+              <p class='drop-zone-text'>Drag & drop an image, or</p>
+              <button type='button' class='btn btn-secondary' id='browse-btn'>Browse Files</button>
+              <p class='drop-zone-hint'>JPEG, PNG or GIF · Max 5MB</p>
+            </div>
+            <input type='file' id='file-input' accept='image/jpeg,image/png,image/gif' hidden>
+            <div id='upload-progress' class='upload-progress' hidden><div class='upload-progress-bar'></div></div>
+            <div id='image-preview' class='image-preview' hidden>
+              <img id='preview-img' alt='Selected post image'>
+              <div class='image-meta'><span id='image-name'></span><span id='image-size'></span></div>
+              <button type='button' class='btn btn-ghost' id='remove-image-btn'>Remove</button>
+            </div>
+            <p id='upload-status' class='muted' role='status' aria-live='polite'></p>
+          </div>
+          <label class='form-label' for='scheduled'>Schedule Date & Time</label>
+                    <input id="scheduled" type="datetime-local" class="form-input" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary" id="submit-btn">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    Schedule Post
+                  </button>
+                </div>
+                <div>
+                  <label class="form-label">Live Preview</label>
+                  <div class="post-preview">
+                    <div class="preview-header">
+                      <div class="preview-avatar">{{ member[0] | upper if member else 'U' }}</div>
+                      <div>
+                        <div class="preview-name">{{ member }}</div>
+                        <div class="preview-time">Just now · 🌐</div>
+                      </div>
+                    </div>
+                    <div class="preview-content" id="post-preview"><span class="preview-placeholder">Start typing to see your post preview...</span></div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Posts Management Section -->
+        <section id="posts" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Your Posts</h3>
+                <p class="section-subtitle">Manage and track all your scheduled and published content.</p>
+              </div>
+              <button class="btn btn-secondary" id="refresh-btn" type="button">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                Refresh
+              </button>
+            </div>
+            
+            <div class="tabs">
+              <button class="tab-btn active" data-filter="all">All Posts</button>
+              <button class="tab-btn" data-filter="scheduled">Scheduled</button>
+              <button class="tab-btn" data-filter="published">Published</button>
+              <button class="tab-btn" data-filter="failed">Failed</button>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Post Content</th>
+                    <th>Scheduled For</th>
+                    <th>Status</th>
+                    <th>Attempts</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="posts-table-body">
+                  {% for post in posts %}
+                  <tr data-status="{{ post.status }}">
+                    <td class="post-content-cell" title="{{ post.text }}">{{ post.text }}</td>
+                    <td>{{ post.scheduled_at.strftime('%b %d, %Y %H:%M') if post.scheduled_at else 'N/A' }}</td>
+                    <td>
+                      {% if post.status == 'scheduled' %}
+                        <span class="badge badge-scheduled"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Scheduled</span>
+                      {% elif post.status == 'published' %}
+                        <span class="badge badge-published"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Published</span>
+                      {% elif post.status == 'failed' %}
+                        <span class="badge badge-failed"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Failed</span>
+                      {% else %}
+                        <span class="badge badge-processing"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Processing</span>
+                      {% endif %}
+                      {% if post.last_error %}<div style="font-size:11px;color:var(--danger);margin-top:4px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ post.last_error }}">{{ post.last_error }}</div>{% endif %}
+                    </td>
+                    <td>{{ post.attempts }}</td>
+                    <td style="text-align:right;">
+                      {% if post.status == 'scheduled' %}
+                      <button class="btn btn-ghost btn-danger cancel-btn" data-id="{{ post.id }}" title="Cancel post">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                      </button>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="5">
+                      <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <h3>No posts yet</h3>
+                        <p>Create your first scheduled post above to get started.</p>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  {% endif %}
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    // --- Utility Functions ---
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span class="toast-message">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 4000);
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      if (window.innerWidth <= 768) toggleSidebar();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // --- Character Counter & Preview ---
+    const contentInput = document.getElementById('content');
+    const charCounter = document.getElementById('char-counter');
+    const postPreview = document.getElementById('post-preview');
+
+    if (contentInput) {
+      contentInput.addEventListener('input', (e) => {
+        const len = e.target.value.length;
+        charCounter.textContent = `${len} / 3000`;
+        charCounter.className = 'char-counter';
+        if (len > 2800) charCounter.classList.add('warning');
+        if (len >= 3000) charCounter.classList.add('danger');
+        
+        postPreview.textContent = e.target.value || '';
+        if (!e.target.value) postPreview.innerHTML = '<span class="preview-placeholder">Start typing to see your post preview...</span>';
+      });
+    }
+
+    // --- Tab Filtering ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        const filter = e.target.dataset.filter;
+        document.querySelectorAll('#posts-table-body tr[data-status]').forEach(row => {
+          row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    // --- Form Submission ---
+    const form = document.getElementById('post-form');
+    if (form) {
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        const text = document.getElementById('content').value;
+        const scheduledVal = document.getElementById('scheduled').value;
+        
+        if (!text.trim() || !scheduledVal) { showToast('Please fill in all fields.', 'error'); return; }
+        
+        btn.classList.add('btn-loading');
+        btn.disabled = true;
+
+        try {
+          const date = new Date(scheduledVal);
+          const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text, scheduled_at: date.toISOString() })
+          });
+          const data = await response.json();
+          if (!response.ok) { showToast(data.detail || 'Could not schedule this post.', 'error'); } 
+          else { showToast('Post scheduled successfully!', 'success'); setTimeout(() => window.location.reload(), 1000); }
+        } catch (err) { showToast('Network error. Please try again.', 'error'); }
+        finally { btn.classList.remove('btn-loading'); btn.disabled = false; }
+      });
+    }
+
+    // --- Cancel Post ---
+    document.querySelectorAll('.cancel-btn').forEach(button => {
+      button.addEventListener('click', async () => {
+        if (!window.confirm('Are you sure you want to cancel this scheduled post?')) return;
+        button.disabled = true;
+        try {
+          const response = await fetch('/api/posts/' + button.dataset.id + '/cancel', { method: 'POST' });
+          if (response.ok) { showToast('Post cancelled.', 'success'); setTimeout(() => window.location.reload(), 1000); } 
+          else { showToast('Unable to cancel this post.', 'error'); button.disabled = false; }
+        } catch (err) { showToast('Network error.', 'error'); button.disabled = false; }
+      });
+    });
+
+    // --- Refresh Button ---
+    const refreshBtn = document.getElementById('refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        refreshBtn.classList.add('btn-loading');
+        setTimeout(() => window.location.reload(), 500);
+      });
+    }
+  
+// --- Image Upload Logic ---
+let uploadedMediaUrn = null;
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const browseBtn = document.getElementById('browse-btn');
+const preview = document.getElementById('image-preview');
+const previewImg = document.getElementById('preview-img');
+const imageName = document.getElementById('image-name');
+const imageSize = document.getElementById('image-size');
+const removeBtn = document.getElementById('remove-image-btn');
+const progress = document.getElementById('upload-progress');
+const progressBar = document.querySelector('.upload-progress-bar');
+const uploadStatus = document.getElementById('upload-status');
+
+if (dropZone) {
+  browseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragging'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+  dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragging'); handleFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+  function handleFile(file) {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) { uploadStatus.textContent = 'Unsupported format'; return; }
+    if (file.size > 5 * 1024 * 1024) { uploadStatus.textContent = 'Image exceeds 5MB'; return; }
+    
+    previewImg.src = URL.createObjectURL(file);
+    imageName.textContent = file.name;
+    imageSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+    preview.hidden = false;
+    uploadStatus.textContent = 'Uploading...';
+    uploadToLinkedin(file);
+  }
+
+  function uploadToLinkedin(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload-image');
+    xhr.upload.addEventListener('progress', (e) => { if (e.lengthComputable) { progressBar.style.width = (e.loaded / e.total * 100) + '%'; progress.hidden = false; } });
+    xhr.onload = () => {
+      progress.hidden = true;
+      if (xhr.status === 200) {
+        const res = JSON.parse(xhr.responseText);
+        uploadedMediaUrn = res.media_urn;
+        uploadStatus.textContent = 'Image ready';
+      } else {
+        const res = JSON.parse(xhr.responseText);
+        uploadStatus.textContent = res.detail || 'Upload failed';
+        preview.hidden = true;
+        uploadedMediaUrn = null;
+      }
+    };
+    xhr.onerror = () => { progress.hidden = true; uploadStatus.textContent = 'Network error'; preview.hidden = true; uploadedMediaUrn = null; };
+    xhr.send(formData);
+  }
+
+  removeBtn.addEventListener('click', () => {
+    uploadedMediaUrn = null;
+    preview.hidden = true;
+    fileInput.value = '';
+    uploadStatus.textContent = 'Image removed';
+  });
+
+  // Modify existing form submit to include media_urn
+  const origSubmit = form.onsubmit;
+  form.addEventListener('submit', (e) => {
+    // The existing handler uses fetch; we need to inject media_urn into the body
+    // Since the existing handler is inline, we'll override the fetch call
+  });
+}
+
+// Override the existing form submit handler to include media_urn
 if (form) {
-  const message = document.querySelector('#form-message');
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const date = new Date(document.querySelector('#scheduled').value);
-    const response = await fetch('/api/posts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:document.querySelector('#content').value, scheduled_at:date.toISOString()})});
-    const data = await response.json();
-    if (!response.ok) { message.textContent = data.detail || 'Could not schedule this post.'; return; }
-    message.textContent = 'Post scheduled. Refreshing list…';
-    window.location.reload();
-  });
-  document.querySelector('#refresh').addEventListener('click', () => window.location.reload());
-  document.querySelectorAll('.cancel').forEach((button) => button.addEventListener('click', async () => {
-    if (!window.confirm('Cancel this scheduled post?')) return;
-    const response = await fetch('/api/posts/' + button.dataset.id + '/cancel', {method:'POST'});
-    if (response.ok) window.location.reload();
-    else message.textContent = 'Unable to cancel this post.';
-  }));
+    const btn = document.getElementById('submit-btn');
+    const text = document.getElementById('content').value;
+    const scheduledVal = document.getElementById('scheduled').value;
+    if (!text.trim() || !scheduledVal) { showToast('Please fill in all fields.', 'error'); return; }
+    btn.classList.add('btn-loading'); btn.disabled = true;
+    try {
+      const date = new Date(scheduledVal);
+      const body = { text: text, scheduled_at: date.toISOString() };
+      if (uploadedMediaUrn) body.media_urn = uploadedMediaUrn;
+      const response = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await response.json();
+      if (!response.ok) { showToast(data.detail || 'Could not schedule this post.', 'error'); } 
+      else { showToast('Post scheduled successfully!', 'success'); uploadedMediaUrn = null; preview.hidden = true; setTimeout(() => window.location.reload(), 1000); }
+    } catch (err) { showToast('Network error. Please try again.', 'error'); }
+    finally { btn.classList.remove('btn-loading'); btn.disabled = false; }
+  }, { once: true }); // Replace existing handler
 }
+
+// Enhanced Tab Filtering with Empty States
+function filterPosts(status) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const targetBtn = document.querySelector(.tab-btn[data-filter=""]);
+  if (targetBtn) targetBtn.classList.add('active');
+  
+  let visibleCount = 0;
+  document.querySelectorAll('#posts-table-body tr[data-status]').forEach(row => {
+    if (status === 'all' || row.dataset.status === status) {
+      row.style.display = '';
+      visibleCount++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  // Show empty state if no rows visible
+  const tbody = document.getElementById('posts-table-body');
+  let emptyRow = tbody.querySelector('.empty-state-row');
+  if (visibleCount === 0) {
+    if (!emptyRow) {
+      emptyRow = document.createElement('tr');
+      emptyRow.className = 'empty-state-row';
+      emptyRow.innerHTML = <td colspan="5"><div class="empty-state"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><h3>No  posts</h3><p></p></div></td>;
+      tbody.appendChild(emptyRow);
+    }
+  } else if (emptyRow) {
+    emptyRow.remove();
+  }
+}
+
+// Attach to existing tab buttons
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => filterPosts(e.target.dataset.filter));
+});
 </script>
 </body>
 </html>
+
+
+
+

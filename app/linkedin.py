@@ -102,3 +102,14 @@ async def publish_post(token: str, member_sub: str, text: str) -> PublishResult:
     if response.status_code == 429 or response.status_code >= 500:
         raise LinkedInError(f"LinkedIn returned a temporary HTTP {response.status_code} response", retryable=True, status_code=response.status_code)
     raise LinkedInError(f"LinkedIn rejected the post with HTTP {response.status_code}", status_code=response.status_code)
+
+async def register_image_upload(token: str, member_sub: str) -> dict:
+    # TODO: Implement LinkedIn upload registration
+    # POST https://api.linkedin.com/v2/assets?action=registerUpload
+    # Return {"upload_url": "...", "media_urn": "..."}
+    raise NotImplementedError("Image upload registration not implemented")
+
+async def upload_image_binary(upload_url: str, token: str, file_bytes: bytes, content_type: str) -> None:
+    # TODO: Implement binary upload to LinkedIn
+    # PUT {upload_url} with file_bytes
+    raise NotImplementedError("Image binary upload not implemented")

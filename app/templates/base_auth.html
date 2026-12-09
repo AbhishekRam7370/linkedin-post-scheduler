@@ -1,0 +1,17 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Login - LinkedIn Post Scheduler{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="auth-body">
+    <main class="auth-container">
+        <div class="auth-card">
+            {% block auth_content %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>

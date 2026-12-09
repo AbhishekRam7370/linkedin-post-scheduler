@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard - LinkedIn Post Scheduler{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <!-- TODO: Implement sidebar navigation (Dashboard, Create Post, Posts, Analytics, Settings, Logout) -->
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <!-- TODO: Implement topbar (Page title, User profile dropdown) -->
+            </header>
+
+            <div class="content-area">
+                {% block app_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

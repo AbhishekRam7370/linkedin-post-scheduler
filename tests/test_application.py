@@ -44,7 +44,7 @@ def test_token_encryption_round_trip():
 
 
 def test_authenticated_member_can_schedule_and_cancel_post(client, monkeypatch):
-    monkeypatch.setattr("app.main.current_member", lambda request: "test-member-123")
+    monkeypatch.setattr("app.routers.api.current_member", lambda request: "test-member-123")
     scheduled_at = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
     created = client.post("/api/posts", json={"text": "A scheduled test post", "scheduled_at": scheduled_at})
     assert created.status_code == 201
@@ -61,13 +61,13 @@ def test_authenticated_member_can_schedule_and_cancel_post(client, monkeypatch):
 
 
 def test_past_schedule_is_rejected(client, monkeypatch):
-    monkeypatch.setattr("app.main.current_member", lambda request: "test-member-123")
+    monkeypatch.setattr("app.routers.api.current_member", lambda request: "test-member-123")
     past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
     response = client.post("/api/posts", json={"text": "Too late", "scheduled_at": past})
     assert response.status_code == 422
 
 def test_blank_post_content_is_rejected(client, monkeypatch):
-    monkeypatch.setattr("app.main.current_member", lambda request: "test-member-123")
+    monkeypatch.setattr("app.routers.api.current_member", lambda request: "test-member-123")
     scheduled_at = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
     response = client.post("/api/posts", json={"text": "   ", "scheduled_at": scheduled_at})
     assert response.status_code == 422
